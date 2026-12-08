@@ -25,6 +25,8 @@ def _requirement(
 ) -> TargetValue:
     state = state_of(profile)
     label = kind.upper()
+    if kind == "rda":
+        label = "RDA (the individual target)"
     if state != "none" and nutrient in _INCREMENT_NUTRIENTS:
         base = constants.get(f"{nutrient}_{kind}", sex=profile.sex)
         extra = constants.get(f"{nutrient}_extra_{kind}", sex=profile.sex, state=state)

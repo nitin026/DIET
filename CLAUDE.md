@@ -44,6 +44,7 @@ Without `make`, run the matching `uv run ...` line from the `Makefile`.
 - Never read `.env`. Do not print or log it or any secret.
 - Do not modify anything in `docs/icmr/`.
 - Model IDs live only in `config/models.yaml`.
+- Stop rule: only **High** review or audit findings block a phase. Record Medium and Low findings in `docs/backlog.md` with the date and source, and carry on.
 
 ## Helpers
 

@@ -53,15 +53,14 @@ def protein_addition(body):
     return 0.0
 
 
-def rounded_bmi(body):
-    return round(body["weight_kg"] / (body["height_cm"] / 100) ** 2, 1)
+def exact_bmi(body):
+    # 9 decimals removes floating-point noise only, so an exact cut-off stays exact
+    return round(body["weight_kg"] / (body["height_cm"] / 100) ** 2, 9)
 
 
 def protein_weight(body):
-    """Actual weight, or the weight at BMI 22.9 when BMI is above 27.5."""
-    if rounded_bmi(body) > 27.5:
-        return 22.9 * (body["height_cm"] / 100) ** 2
-    return body["weight_kg"]
+    """Actual weight, capped at the weight for BMI 27.5."""
+    return min(body["weight_kg"], 27.5 * (body["height_cm"] / 100) ** 2)
 
 
 def check_invariants(body):
@@ -72,7 +71,17 @@ def check_invariants(body):
     assert energy > 0
     assert result.bmr.value > 0
     assert energy >= FLOOR[body["sex"]]
-    assert result.plan_allowed is not has_ckd
+    blocked_by_bmi = exact_bmi(body) < 16 or exact_bmi(body) >= 35
+    # energy is reported to 0.1, so skip the sliver around 4000 where rounding hides the side
+    if has_ckd or blocked_by_bmi or energy > 4000.05:
+        assert result.plan_allowed is False
+        assert result.plan_blocked_reason
+    elif energy < 3999.95:
+        assert result.plan_allowed is True
+        assert result.plan_blocked_reason is None
+    hypertension = "hypertension" in body.get("conditions", [])
+    assert (result.sodium_information is not None) is (hypertension and not has_ckd)
+    assert not any(w.startswith("Protein provides") for w in result.warnings)
     macro_warned = any(w.startswith("Macronutrient check") for w in result.warnings)
     if has_ckd:
         assert result.protein is None
@@ -81,6 +90,7 @@ def check_invariants(body):
         assert result.carbohydrate is None
         assert result.fibre is None
         assert result.carbohydrate_aim is None
+        assert result.protein_information is None
         assert result.micronutrients == {}
         assert result.upper_limits == {}
         assert not macro_warned
@@ -115,6 +125,11 @@ def check_invariants(body):
         assert not macro_warned
         assert 44.9 <= carbohydrate * 4 / energy * 100 <= 65.1
     assert result.carbohydrate_aim
+    # protein_information appears only when protein is above 15% of energy
+    if share > 15.01:
+        assert result.protein_information
+    elif share < 14.99:
+        assert result.protein_information is None
 
 
 @settings(max_examples=100, derandomize=True, database=None, deadline=None)
@@ -136,7 +151,7 @@ def test_goal_changes_energy_only_within_the_limits(body):
     assert lost <= kept <= gained
     assert kept - lost <= min(500, 0.20 * kept) + 0.2
     assert gained - kept <= 300 + 0.2
-    if rounded_bmi(body) < 18.5:
+    if exact_bmi(body) < 18.5:
         assert lost == kept
 
 

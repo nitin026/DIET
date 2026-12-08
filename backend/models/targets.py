@@ -19,6 +19,13 @@ class TargetValue(BaseModel):
     page: str | None
 
 
+class InfoLine(BaseModel):
+    """A sentence for information only, with the numbers it quotes."""
+
+    text: str
+    values: list[TargetValue]
+
+
 class MicronutrientTarget(BaseModel):
     ear: TargetValue
     rda: TargetValue
@@ -45,7 +52,9 @@ class DailyTargets(BaseModel):
     protein_percent_energy: TargetValue | None  # information only, not a target
     fat: TargetValue | None
     carbohydrate: TargetValue | None
-    carbohydrate_aim: str | None  # information only
+    carbohydrate_aim: InfoLine | None
+    protein_information: InfoLine | None  # protein share above the AMDR
+    sodium_information: InfoLine | None  # shown with hypertension
     fibre: TargetValue | None
     micronutrients: dict[str, MicronutrientTarget]
     upper_limits: dict[str, TargetValue]

@@ -814,6 +814,7 @@ constants:
     pdf_page: 71
   note: DGI upper limit. RDA 2020 gives lower figures that it calls upper limits on page 19 and minimum
     levels on page 114. Do not use until the project decides.
+  status: conflict
 - key: visible_fat_rda2020
   value: 25
   unit: g/day
@@ -1407,6 +1408,10 @@ constants:
     pdf_page: 39
   also_on_page: 181
   also_on_pdf_page: 198
+  note: The chapter table (page 181) states this for 0-6 months of lactation; the summary table prints
+    one value.
+  user_note: The chapter table (page 181) states this for 0-6 months of lactation; the summary table prints
+    one value.
 - key: iron_ear
   value: 11
   unit: mg/day
@@ -1445,6 +1450,8 @@ constants:
     pdf_page: 40
   also_on_page: 181
   also_on_pdf_page: 198
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: iron_rda
   value: 29
   unit: mg/day
@@ -1459,6 +1466,8 @@ constants:
     pdf_page: 40
   also_on_page: 181
   also_on_pdf_page: 198
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: iron_rda
   value: 27
   unit: mg/day
@@ -1476,6 +1485,8 @@ constants:
   note: Average of three trimesters, 12 kg gestational weight gain (Table 9.7 footnote).
   user_note: RDA 2020 derives this for a 12 kg pregnancy weight gain, unlike the 10 kg used for energy
     and protein here.
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: iron_rda
   value: 23
   unit: mg/day
@@ -1490,6 +1501,12 @@ constants:
     pdf_page: 40
   also_on_page: 181
   also_on_pdf_page: 198
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
+  note: The chapter table (page 181) states this for 0-6 months of lactation; the summary table prints
+    one value.
+  user_note: The chapter table (page 181) states this for 0-6 months of lactation; the summary table prints
+    one value.
 - key: iron_rda
   value: 19
   unit: mg/day
@@ -1656,6 +1673,8 @@ constants:
     pdf_page: 40
   also_on_page: 151
   also_on_pdf_page: 168
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: calcium_rda
   value: 1000
   unit: mg/day
@@ -1670,6 +1689,8 @@ constants:
     pdf_page: 40
   also_on_page: 151
   also_on_pdf_page: 168
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: calcium_rda
   value: 1000
   unit: mg/day
@@ -1684,6 +1705,8 @@ constants:
     pdf_page: 40
   also_on_page: 151
   also_on_pdf_page: 168
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: calcium_rda
   value: 1200
   unit: mg/day
@@ -1698,6 +1721,8 @@ constants:
     pdf_page: 40
   also_on_page: 151
   also_on_pdf_page: 168
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: calcium_rda
   value: 1200
   unit: mg/day
@@ -1746,6 +1771,8 @@ constants:
     section: Table 8.1.7
     page: 151
     pdf_page: 168
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: calcium_tul
   value: 2500
   unit: mg/day
@@ -1851,6 +1878,10 @@ constants:
     pdf_page: 39
   also_on_page: 189
   also_on_pdf_page: 206
+  note: The chapter table (page 189) states this for 0-6 months of lactation; the summary table prints
+    one value.
+  user_note: The chapter table (page 189) states this for 0-6 months of lactation; the summary table prints
+    one value.
 - key: zinc_ear
   value: 14
   unit: mg/day
@@ -1889,6 +1920,8 @@ constants:
     pdf_page: 40
   also_on_page: 189
   also_on_pdf_page: 206
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: zinc_rda
   value: 13.2
   unit: mg/day
@@ -1903,6 +1936,8 @@ constants:
     pdf_page: 40
   also_on_page: 189
   also_on_pdf_page: 206
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: zinc_rda
   value: 14.5
   unit: mg/day
@@ -1918,6 +1953,8 @@ constants:
   also_on_page: 189
   also_on_pdf_page: 206
   note: Average of three trimesters, 10 kg gestational weight gain (Table 10.1 footnote).
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: zinc_rda
   value: 14.1
   unit: mg/day
@@ -1932,6 +1969,12 @@ constants:
     pdf_page: 40
   also_on_page: 189
   also_on_pdf_page: 206
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
+  note: The chapter table (page 189) states this for 0-6 months of lactation; the summary table prints
+    one value.
+  user_note: The chapter table (page 189) states this for 0-6 months of lactation; the summary table prints
+    one value.
 - key: zinc_rda
   value: 17
   unit: mg/day
@@ -2098,6 +2141,8 @@ constants:
     pdf_page: 40
   also_on_page: 247
   also_on_pdf_page: 266
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: folate_rda
   value: 220
   unit: ug/day dietary folate
@@ -2112,6 +2157,8 @@ constants:
     pdf_page: 40
   also_on_page: 247
   also_on_pdf_page: 266
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: folate_rda
   value: 570
   unit: ug/day dietary folate
@@ -2127,8 +2174,9 @@ constants:
   also_on_page: 247
   also_on_pdf_page: 266
   note: Summary text (page 22) says 300 ug is added to the woman's value, which would give 520, not 570.
-  resolution: 570 is printed in both the summary (page 25) and chapter tables. The +300 on page 22 fits
-    the EAR (180+300=480), from which the RDA is derived.
+  resolution: 570 is printed in both the summary (page 25) and chapter tables. The +300 on page 22 matches
+    the EAR step (180+300=480). RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases
+    planning on EAR and keeps RDA for supervised supplementation.
 - key: folate_rda
   value: 330
   unit: ug/day dietary folate
@@ -2145,6 +2193,8 @@ constants:
   also_on_pdf_page: 266
   note: Summary text (page 22) adds 100 ug to the woman's value, which would give 320; the tables print
     330 (pages 25 and 247).
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: folate_rda
   value: 300
   unit: ug/day dietary folate
@@ -2322,6 +2372,8 @@ constants:
     pdf_page: 40
   also_on_page: 253
   also_on_pdf_page: 272
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_b12_rda
   value: 2.2
   unit: ug/day
@@ -2336,6 +2388,8 @@ constants:
     pdf_page: 40
   also_on_page: 253
   also_on_pdf_page: 272
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_b12_extra_rda
   value: 0.25
   unit: ug/day
@@ -2351,6 +2405,8 @@ constants:
   also_on_page: 253
   also_on_pdf_page: 272
   note: Increment added to the non-pregnant, non-lactating woman's value.
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_b12_extra_rda
   value: 1.0
   unit: ug/day
@@ -2366,6 +2422,8 @@ constants:
   also_on_page: 253
   also_on_pdf_page: 272
   note: Increment added to the non-pregnant, non-lactating woman's value.
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_b12_rda
   value: 2.2
   unit: ug/day
@@ -2441,6 +2499,9 @@ constants:
   also_on_page: 275
   also_on_pdf_page: 296
   note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_ear
   value: 390
   unit: ug RAE/day
@@ -2456,6 +2517,9 @@ constants:
   also_on_page: 275
   also_on_pdf_page: 296
   note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_ear
   value: 406
   unit: ug RAE/day
@@ -2471,6 +2535,9 @@ constants:
   also_on_page: 275
   also_on_pdf_page: 296
   note: Unit per chapter Table 13.1.8 (page 275), footnoted RAE. The summary tables print ug.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_ear
   value: 720
   unit: ug RAE/day
@@ -2486,6 +2553,9 @@ constants:
   also_on_page: 275
   also_on_pdf_page: 296
   note: Unit per chapter Table 13.1.8 (page 275), footnoted RAE. The summary tables print ug.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_ear
   value: 460
   unit: ug RAE/day
@@ -2499,6 +2569,9 @@ constants:
     page: 27
     pdf_page: 42
   note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_ear
   value: 390
   unit: ug RAE/day
@@ -2512,6 +2585,9 @@ constants:
     page: 27
     pdf_page: 42
   note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_rda
   value: 1000
   unit: ug RAE/day
@@ -2527,6 +2603,11 @@ constants:
   also_on_page: 275
   also_on_pdf_page: 296
   note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_rda
   value: 840
   unit: ug RAE/day
@@ -2542,6 +2623,11 @@ constants:
   also_on_page: 275
   also_on_pdf_page: 296
   note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_rda
   value: 900
   unit: ug RAE/day
@@ -2557,6 +2643,11 @@ constants:
   also_on_page: 275
   also_on_pdf_page: 296
   note: Unit per chapter Table 13.1.8 (page 275), footnoted RAE. The summary tables print ug.
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_rda
   value: 950
   unit: ug RAE/day
@@ -2572,6 +2663,11 @@ constants:
   also_on_page: 275
   also_on_pdf_page: 296
   note: Unit per chapter Table 13.1.8 (page 275), footnoted RAE. The summary tables print ug.
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_rda
   value: 1000
   unit: ug RAE/day
@@ -2585,6 +2681,9 @@ constants:
     page: 27
     pdf_page: 42
   note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_rda
   value: 840
   unit: ug RAE/day
@@ -2598,6 +2697,9 @@ constants:
     page: 27
     pdf_page: 42
   note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+  open_question: 'RAE or RE: chapter tables say ug RAE (pages 274-275) but the page 275 footnote expands
+    RAE as Retinol Equivalents and page 23 uses RE with 6:1 carotene conversion. Settle in Phase 2a before
+    computing intake from foods.'
 - key: vitamin_a_tul
   value: 3000
   unit: ug/day
@@ -2610,10 +2712,8 @@ constants:
     section: Tolerable Upper Limit table
     page: 28
     pdf_page: 43
-  note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
-    from plant foods.
-  user_note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
-    from plant foods.
+  note: The toxicity evidence cited (RDA pages 275-276) concerns preformed vitamin A (retinol).
+  user_note: The toxicity evidence cited (RDA pages 275-276) concerns preformed vitamin A (retinol).
 - key: vitamin_a_tul
   value: 3000
   unit: ug/day
@@ -2626,10 +2726,8 @@ constants:
     section: Tolerable Upper Limit table
     page: 28
     pdf_page: 43
-  note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
-    from plant foods.
-  user_note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
-    from plant foods.
+  note: The toxicity evidence cited (RDA pages 275-276) concerns preformed vitamin A (retinol).
+  user_note: The toxicity evidence cited (RDA pages 275-276) concerns preformed vitamin A (retinol).
 - key: vitamin_a_tul
   value: 3000
   unit: ug/day
@@ -2642,10 +2740,8 @@ constants:
     section: Tolerable Upper Limit table
     page: 28
     pdf_page: 43
-  note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
-    from plant foods.
-  user_note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
-    from plant foods.
+  note: The toxicity evidence cited (RDA pages 275-276) concerns preformed vitamin A (retinol).
+  user_note: The toxicity evidence cited (RDA pages 275-276) concerns preformed vitamin A (retinol).
 - key: vitamin_a_tul
   value: 3000
   unit: ug/day
@@ -2658,10 +2754,8 @@ constants:
     section: Tolerable Upper Limit table
     page: 28
     pdf_page: 43
-  note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
-    from plant foods.
-  user_note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
-    from plant foods.
+  note: The toxicity evidence cited (RDA pages 275-276) concerns preformed vitamin A (retinol).
+  user_note: The toxicity evidence cited (RDA pages 275-276) concerns preformed vitamin A (retinol).
 - key: vitamin_c_ear
   value: 65
   unit: mg/day
@@ -2758,6 +2852,8 @@ constants:
     pdf_page: 40
   also_on_page: 260
   also_on_pdf_page: 279
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_c_rda
   value: 65
   unit: mg/day
@@ -2772,6 +2868,8 @@ constants:
     pdf_page: 40
   also_on_page: 260
   also_on_pdf_page: 279
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_c_extra_rda
   value: 15
   unit: mg/day
@@ -2787,6 +2885,8 @@ constants:
   also_on_page: 260
   also_on_pdf_page: 279
   note: Increment added to the non-pregnant, non-lactating woman's value.
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_c_extra_rda
   value: 50
   unit: mg/day
@@ -2802,6 +2902,8 @@ constants:
   also_on_page: 260
   also_on_pdf_page: 279
   note: Increment added to the non-pregnant, non-lactating woman's value.
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_c_rda
   value: 80
   unit: mg/day
@@ -2982,6 +3084,8 @@ constants:
   also_on_pdf_page: 306
   note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
   user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_d_rda
   value: 600
   unit: IU/day
@@ -2998,6 +3102,8 @@ constants:
   also_on_pdf_page: 306
   note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
   user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_d_rda
   value: 600
   unit: IU/day
@@ -3014,6 +3120,8 @@ constants:
   also_on_pdf_page: 306
   note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
   user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_d_rda
   value: 600
   unit: IU/day
@@ -3030,6 +3138,8 @@ constants:
   also_on_pdf_page: 306
   note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
   user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: vitamin_d_rda
   value: 800
   unit: IU/day
@@ -3206,6 +3316,8 @@ constants:
     pdf_page: 40
   also_on_page: 163
   also_on_pdf_page: 180
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: magnesium_rda
   value: 370
   unit: mg/day
@@ -3220,6 +3332,8 @@ constants:
     pdf_page: 40
   also_on_page: 163
   also_on_pdf_page: 180
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: magnesium_rda
   value: 440
   unit: mg/day
@@ -3234,6 +3348,8 @@ constants:
     pdf_page: 40
   also_on_page: 163
   also_on_pdf_page: 180
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: magnesium_rda
   value: 400
   unit: mg/day
@@ -3248,6 +3364,8 @@ constants:
     pdf_page: 40
   also_on_page: 163
   also_on_pdf_page: 180
+  resolution: RDA is the individual target (owner's decision). DGI 2024 pages 7-8 bases planning on EAR
+    and keeps RDA for supervised supplementation.
 - key: magnesium_rda
   value: 440
   unit: mg/day
@@ -3885,6 +4003,141 @@ constants:
     section: Guideline 1, What are food groups?
     page: 5
     pdf_page: 22
+- key: sodium_recommended
+  value: 2000
+  unit: mg/day
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Recommended intakes for other minerals in adults
+    page: 27
+    pdf_page: 42
+  resolution: '2000 mg is used: RDA page 27 and DGI page 73 agree. DGI page 74 (2300 mg) and RDA page
+    166 (2.3 g) give a higher figure. Chosen by the developer as the lower figure; awaiting owner confirmation.'
+- key: salt_maximum
+  value: 5
+  unit: g/day
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 11, text
+    page: 73
+    pdf_page: 90
+  note: 'DGI pages 73 and 74: not more than 5 g salt a day.'
+- key: sodium_hypertension_specific
+  value: 1500
+  unit: mg/day, no more than
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Hypertension and salt intake studies from India (narrative text)
+    page: 166
+    pdf_page: 183
+    quote: A person with high blood pressure should get no more than 1,500 milligrams per day
+  note: Narrative text, not a recommendation table. The same paragraph calls 2.3 g the general daily maximum,
+    unlike the 2000 mg on page 27. It also says the limit is lower with kidney or liver problems.
+- key: added_sugar_maximum_percent_energy
+  value: 5
+  unit: percent of energy, must be below
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Figure 9.1 footnote
+    page: 63
+    pdf_page: 80
+- key: added_sugar_maximum_g
+  value: null
+  unit: g/day
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source: NOT FOUND
+  note: 'No single gram limit: DGI prints 20-25 g (PDF page 19), 25-30 g (page 63) and 25 g (page 94).'
+- key: total_fat_amdr_minimum
+  value: 15
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: total_fat_amdr_maximum
+  value: 35
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: total_fat_amdr_minimum
+  value: 20
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: total_fat_amdr_maximum
+  value: 35
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: total_fat_amdr_minimum
+  value: 20
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: total_fat_amdr_maximum
+  value: 35
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
 external_references:
 - key: ckd_protein_per_kg
   group: CKD stage 3-5, not on dialysis, without diabetes
@@ -4075,7 +4328,7 @@ project_defaults:
   value: 1
   unit: decimal places
   source: project default
-  reason: BMI is rounded once so the shown value, category and rules always agree.
+  reason: 'Owner''s rule: BMI is rounded for display only; cut-offs use the unrounded value.'
   enforced_in: nutrition/body.py reads this
 - key: minimum_age
   value: 18
@@ -4106,19 +4359,6 @@ project_defaults:
   unit: years
   source: project default
   reason: ICMR nutrient tables class 16-18 as adolescents, so 18-year-olds are warned.
-  enforced_in: nutrition/warnings.py reads this
-- key: adjusted_body_weight_bmi
-  value: 22.9
-  unit: kg/m2
-  source: project default
-  reason: 'Owner''s rule: above the obesity cut-off, protein per kg uses the weight at this BMI so it
-    does not rise with excess body weight.'
-  enforced_in: nutrition/macros.py reads this
-- key: dietitian_warning_bmi
-  value: 35
-  unit: kg/m2
-  source: project default
-  reason: 'Owner''s rule: from this BMI a dietitian is recommended.'
   enforced_in: nutrition/warnings.py reads this
 - key: protein_quality_warning_diet_types
   value:
@@ -4169,3 +4409,81 @@ project_defaults:
   source: project default
   reason: Rejects implausible or unsupported input.
   enforced_in: models/profile.py
+- key: protein_weight_capped_at_obesity_bmi
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner''s rule: protein per kg uses the smaller of actual weight and weight at the obesity cut-off
+    BMI, so it stays continuous and does not rise with excess weight.'
+  enforced_in: nutrition/macros.py
+- key: plan_block_bmi_below
+  value: 16
+  unit: kg/m2
+  source: project default
+  reason: 'Owner''s rule: severe underweight needs a doctor or dietitian, not a generated plan.'
+  enforced_in: nutrition/warnings.py reads this
+- key: plan_block_bmi_from
+  value: 35
+  unit: kg/m2
+  source: project default
+  reason: 'Owner''s rule: from this BMI a dietitian should plan the diet.'
+  enforced_in: nutrition/warnings.py reads this
+- key: plan_block_energy_above_kcal
+  value: 4000
+  unit: kcal/day
+  source: project default
+  reason: 'Owner''s rule: an energy estimate this high needs a dietitian to check it.'
+  enforced_in: nutrition/warnings.py reads this
+- key: ckd_without_diabetes_shows_non_diabetes_ranges_only
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner''s rule: only the ranges that apply to the person are shown.'
+  enforced_in: nutrition/engine.py
+- key: protein_share_above_amdr_is_information_only
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner''s rule: protein above the AMDR share is stated but not warned about.'
+  enforced_in: nutrition/macros.py
+- key: output_decimals
+  value: 1
+  unit: decimal places
+  source: project default
+  reason: Enough precision for food planning.
+  enforced_in: nutrition/engine.py reads this
+- key: adolescent_table_age_range
+  value: 16-18
+  unit: years
+  source: project default
+  reason: Quoted in the warning for 18-year-olds.
+  enforced_in: nutrition/warnings.py reads this
+- key: undernourished_extra_trimesters
+  value: 2 and 3
+  unit: trimesters
+  source: project default
+  reason: Quoted in the underweight-pregnancy warning (DGI page 16).
+  enforced_in: nutrition/warnings.py reads this
+- key: trimester_period_labels
+  value:
+  - 1st trimester
+  - 2nd trimester
+  - 3rd trimester
+  unit: labels
+  source: project default
+  reason: Select the table rows for each trimester.
+  enforced_in: nutrition/life_stage.py reads this
+- key: lactation_period_labels
+  value:
+  - 0-6 months
+  - 7-12 months
+  unit: labels
+  source: project default
+  reason: Select the table rows for early and later lactation.
+  enforced_in: nutrition/life_stage.py reads this
+- key: pregnancy_energy_weight_gain_label
+  value: 10-12
+  unit: kg
+  source: project default
+  reason: RDA prints one trimester 2-3 energy figure for this range.
+  enforced_in: nutrition/life_stage.py reads this

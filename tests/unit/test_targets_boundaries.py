@@ -177,7 +177,7 @@ def test_energy_either_side_of_the_floor(body, expected):
     ("weight", "deficit_applied"),
     [
         (73.7, False),  # 200 cm: BMI 18.425, rounds to 18.4
-        (73.9, True),  # BMI 18.475 rounds to 18.5
+        (73.9, False),  # BMI 18.475: the unrounded value is compared
         (74.0, True),  # BMI exactly 18.5 is not "< 18.5"
         (74.1, True),
     ],
@@ -250,27 +250,27 @@ def test_protein_is_the_per_kg_rda_at_reference_weight():
     assert result.protein.page == "99"
 
 
-ADJUSTED_160_CM = 22.9 * 1.6**2  # 58.62 kg: weight at BMI 22.9, used above BMI 27.5
+CAPPED_160_CM = 27.5 * 1.6**2  # 70.4 kg: the most weight protein is based on at 160 cm
 
 
-def test_protein_uses_adjusted_weight_above_bmi_27_5():
+def test_protein_uses_capped_weight_above_bmi_27_5():
     # woman 45 y, 150 kg, 160 cm: BMI 58.6
     result = targets(woman(age=45, weight_kg=150))
-    assert result.protein.value == close(0.83 * ADJUSTED_160_CM)  # 48.66
+    assert result.protein.value == close(0.83 * CAPPED_160_CM)  # 58.43
     assert result.protein.source == "project default + ICMR-NIN RDA 2020"
-    assert result.protein.page == "99"
+    assert result.protein.page == "99, DGI 64"
 
 
 @pytest.mark.parametrize("diet", ["vegetarian", "vegan", "jain", "eggetarian"])
 def test_vegetarian_type_diets_have_a_1_g_per_kg_floor(diet):
     result = targets(woman(age=45, weight_kg=150, diet_type=diet))
-    assert result.protein.value == close(1.0 * ADJUSTED_160_CM)
+    assert result.protein.value == close(1.0 * CAPPED_160_CM)
     assert result.protein.source == "project default"
 
 
 def test_vegetarian_floor_then_pregnancy_addition():
     result = targets(woman(age=45, weight_kg=150, diet_type="vegan", pregnancy_trimester=3))
-    assert result.protein.value == close(ADJUSTED_160_CM + 22.0)
+    assert result.protein.value == close(CAPPED_160_CM + 22.0)
 
 
 # --- Fat and carbohydrate ------------------------------------------------------------------
@@ -282,7 +282,8 @@ def test_default_split_is_30_percent_fat():
     result = targets(payload())
     assert result.fat.value == close(energy * 0.30 / 9)
     assert result.carbohydrate.value == close((energy * 0.70 - 0.83 * 65 * 4) / 4)
-    assert (result.fat.source, result.fat.page) == ("DGI 2024", "5")
+    assert result.fat.source == "project default (aim) within the DGI 2024 range"
+    assert result.fat.page == "5"
 
 
 def test_fat_is_lowered_to_keep_carbohydrate_at_50_percent():

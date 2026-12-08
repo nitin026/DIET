@@ -20,7 +20,7 @@ from tests.targets_helpers import payload, targets, woman
 DATA = yaml.safe_load(CONSTANTS_PATH.read_text(encoding="utf-8"))
 RENAL_DIETITIAN = "renal dietitian"
 PREGNANCY_ADVICE = (
-    "Kidney disease in pregnancy needs specialist care. "
+    "Kidney disease in pregnancy or breastfeeding needs specialist care. "
     "Please follow your nephrologist's and obstetrician's advice."
 )
 STAGES = [{"pregnancy_trimester": t} for t in (1, 2, 3)] + [
@@ -45,7 +45,11 @@ def has(result, phrase):
 def test_carbohydrate_aim_is_given_as_information(body):
     aim = targets(body).carbohydrate_aim
     for part in ("50-55%", "DGI 2024", "page 5", "Information only"):
-        assert part in aim
+        assert part in aim.text
+    assert [(v.value, v.source, v.page) for v in aim.values] == [
+        (50, "DGI 2024", "5"),
+        (55, "DGI 2024", "5"),
+    ]
 
 
 @pytest.mark.parametrize("body", [payload(), woman(pregnancy_trimester=2)])
@@ -144,16 +148,16 @@ def test_ckd_in_pregnancy_over_the_api():
     assert PREGNANCY_ADVICE in data["warnings"][0]
 
 
-# --- Adjusted protein weight and the dietitian warning -------------------------------------
+# --- Capped protein weight and the dietitian warning ---------------------------------------
 
 
 @pytest.mark.parametrize(
-    ("weight", "adjusted"),
+    ("weight", "capped"),
     [
-        # 160 cm
-        (70.4, False),  # BMI 27.5
-        (70.5, False),  # 27.539 -> 27.5
-        (70.6, True),  # 27.578 -> 27.6
+        # 160 cm: the cap is 27.5 x 1.6^2 = 70.4 kg
+        (70.3, False),
+        (70.4, False),
+        (70.5, True),
         (150.0, True),
     ],
 )
@@ -162,12 +166,12 @@ def test_ckd_in_pregnancy_over_the_api():
     ("stage", "extra"),
     [({}, 0.0), ({"pregnancy_trimester": 3}, 22.0), ({"lactation_months": 8}, 13.2)],
 )
-def test_protein_weight_above_bmi_27_5(weight, adjusted, diet, per_kg, stage, extra):
+def test_protein_weight_above_bmi_27_5(weight, capped, diet, per_kg, stage, extra):
     result = targets(woman(weight_kg=weight, diet_type=diet, **stage))
-    used = 22.9 * 1.6**2 if adjusted else weight
+    used = 70.4 if capped else weight
     assert result.protein.value == close(per_kg * used + extra)
     assert result.protein.inputs["protein_weight_kg"] == pytest.approx(used)
-    if adjusted:
+    if capped:
         assert result.protein.source.startswith("project default")
     # energy stays on actual weight
     assert result.bmr.value == close((14.8 * weight + 486.6) * 0.91)
@@ -177,8 +181,8 @@ def test_protein_weight_above_bmi_27_5(weight, adjusted, diet, per_kg, stage, ex
     ("weight", "warned"),
     [
         # 200 cm: BMI = weight / 4
-        (139.7, False),  # 34.925 -> 34.9
-        (139.9, True),  # 34.975 -> 35.0
+        (139.7, False),  # 34.925
+        (139.9, False),  # 34.975, shown as 35.0
         (140.0, True),
         (200.0, True),
     ],
@@ -214,37 +218,39 @@ def test_protein_quality_warning(stage, diet, warned):
     assert not has(targets(woman(diet_type=diet)), QUALITY)
 
 
-# --- BMI is rounded once -------------------------------------------------------------------
+# --- Rules use the unrounded BMI; only the shown value is rounded --------------------------
 
 
 @pytest.mark.parametrize("height", [150, 163, 170, 187])
-@pytest.mark.parametrize("cutoff", [18.5, 23.0, 27.5, 35.0])
-def test_shown_bmi_category_and_rules_agree(height, cutoff):
+@pytest.mark.parametrize("cutoff", [16.0, 18.5, 23.0, 27.5, 35.0])
+def test_rules_use_the_unrounded_bmi(height, cutoff):
     centre = round(cutoff * (height / 100) ** 2, 1)
     for step in range(-4, 5):
         weight = round(centre + step / 10, 1)
         body = woman(height_cm=height, weight_kg=weight)
         lose = targets(body | {"goal": "lose"})
         gain = targets(body | {"goal": "gain"})
-        shown = lose.bmi.bmi.value
-        assert shown == round(shown, 1)
+        bmi = weight / (height / 100) ** 2
+        assert lose.bmi.bmi.value == round(bmi, 1)
 
         expected = (
             "underweight"
-            if shown < 18.5
+            if bmi < 18.5
             else "normal"
-            if shown < 23
+            if bmi < 23
             else "overweight"
-            if shown <= 27.5
+            if bmi <= 27.5
             else "obese"
         )
-        assert lose.bmi.category == expected, (weight, shown)
-        assert has(lose, "weight loss may not be needed") is (18.5 <= shown < 23), shown
-        assert has(lose, "BMI is in the underweight range") is (shown < 18.5), shown
-        assert has(gain, "weight gain is not advisable") is (shown >= 23), shown
-        assert has(lose, DIETITIAN) is (shown >= 35), shown
+        assert lose.bmi.category == expected, (weight, bmi)
+        assert has(lose, "weight loss may not be needed") is (18.5 <= bmi < 23), bmi
+        assert has(lose, "BMI is in the underweight range") is (bmi < 18.5), bmi
+        assert has(gain, "weight gain is not advisable") is (bmi >= 23), bmi
+        assert has(lose, "BMI is below 16") is (bmi < 16), bmi
+        assert has(lose, DIETITIAN) is (bmi >= 35), bmi
+        assert lose.plan_allowed is (16 <= bmi < 35), bmi
         used = lose.protein.inputs["protein_weight_kg"]
-        assert (used != weight) is (shown > 27.5), shown
+        assert (used != weight) is (bmi > 27.5), bmi
 
 
 # --- Wording and sources -------------------------------------------------------------------

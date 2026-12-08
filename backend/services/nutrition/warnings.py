@@ -19,6 +19,33 @@ def ckd_warnings(profile: HealthProfile, advice: str) -> list[str]:
     return [f"CKD: only energy and BMI are shown. {advice}"]
 
 
+def referrals(bmi: float, energy: float, constants: Constants) -> tuple[list[str], list[str]]:
+    """Return (warnings, reasons that block a generated plan)."""
+    warnings: list[str] = []
+    blocks: list[str] = []
+    underweight = constants.get("bmi_cutoff_underweight").number
+    severe = constants.default("plan_block_bmi_below").number
+    high = constants.default("plan_block_bmi_from").number
+    energy_limit = constants.default("plan_block_energy_above_kcal").number
+    if bmi < severe:
+        blocks.append(
+            f"BMI is below {severe:g}: no diet plan is generated. Please see a doctor or dietitian."
+        )
+    elif bmi < underweight:
+        warnings.append(f"BMI is below {underweight:g}. Please see a doctor or dietitian.")
+    if bmi >= high:
+        blocks.append(
+            f"BMI is {high:g} or more: no diet plan is generated. "
+            "Please see a registered dietitian."
+        )
+    if energy > energy_limit:
+        blocks.append(
+            f"Estimated energy is above {energy_limit:g} kcal/day: no diet plan is generated. "
+            "Please see a registered dietitian."
+        )
+    return warnings + blocks, blocks
+
+
 def profile_warnings(
     profile: HealthProfile, bmi: float, fibre_g: float | None, constants: Constants
 ) -> list[str]:
@@ -28,10 +55,8 @@ def profile_warnings(
         if c in _CONDITION_NAMES
     ]
     if profile.age == constants.default("adolescent_table_warning_age").number:
-        warnings.append("Adult values are used; ICMR nutrient tables class 16-18 as adolescents.")
-    severe = constants.default("dietitian_warning_bmi").number
-    if bmi >= severe:
-        warnings.append(f"BMI is {severe:g} or more. Please see a registered dietitian.")
+        ages = constants.default_text("adolescent_table_age_range")
+        warnings.append(f"Adult values are used; ICMR nutrient tables class {ages} as adolescents.")
     state = state_of(profile)
     if state == "pregnant":
         warnings += _pregnancy(profile, bmi, constants)
@@ -82,8 +107,10 @@ def _pregnancy(profile: HealthProfile, bmi: float, constants: Constants) -> list
         extra = constants.get("energy_extra_undernourished", sex="female", state="pregnant")
         warnings.append(
             f"BMI is in the underweight range. {extra.source} recommends a further "
-            f"{extra.number:g} kcal/day for undernourished women in trimesters 2 and 3; it is not "
-            "included here. Weight gain should be monitored."
+            f"{extra.number:g} kcal/day for undernourished women in trimesters "
+            f"{constants.default_text('undernourished_extra_trimesters')}; "
+            "it is not included here. "
+            "Weight gain should be monitored."
         )
     elif bmi >= constants.get("bmi_cutoff_overweight").number:
         low = constants.get(
@@ -93,7 +120,8 @@ def _pregnancy(profile: HealthProfile, bmi: float, constants: Constants) -> list
             "pregnancy_weight_gain_overweight_maximum", sex="female", state="pregnant"
         )
         warnings.append(
-            f"{low.source} advises a weight gain of {low.number:g}-{high.number:g} kg at this BMI. "
+            f"{low.source} advises gaining not more than {low.number:g}-{high.number:g} kg "
+            "at this BMI. "
             "The additions used here assume a larger gain and may be too high."
         )
     return warnings

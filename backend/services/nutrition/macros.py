@@ -1,22 +1,30 @@
 """Protein, fat, carbohydrate and fibre."""
 
 from backend.models.profile import HealthProfile
-from backend.models.targets import InputValue, TargetValue
-from backend.services.nutrition.body import bmi_value
+from backend.models.targets import InfoLine, InputValue, TargetValue
+from backend.services.nutrition.body import shown_bmi
 from backend.services.nutrition.constants import PROJECT_DEFAULT, Constants
 from backend.services.nutrition.life_stage import extra_qualifiers, state_of
 
 
-def _protein_weight(profile: HealthProfile, constants: Constants) -> tuple[float, str | None]:
-    """Weight used for protein per kg, and a description if it is not the actual weight."""
-    obese = constants.get("bmi_cutoff_obesity").number
-    if bmi_value(profile, constants) <= obese:
-        return profile.weight_kg, None
-    reference = constants.default("adjusted_body_weight_bmi").number
-    weight = reference * (profile.height_cm / 100) ** 2
-    return weight, (
-        f"adjusted body weight {weight:.1f} kg = weight at BMI {reference:g} for this height, "
-        f"used because BMI is above {obese:g} (project default)"
+def _protein_weight(
+    profile: HealthProfile, constants: Constants
+) -> tuple[float, str | None, str | None]:
+    """Smaller of actual weight and weight at the obesity cut-off. Continuous at the boundary.
+
+    Returns the weight, and a description and page when the cap applies.
+    """
+    cutoff = constants.get("bmi_cutoff_obesity")
+    capped = cutoff.number * (profile.height_cm / 100) ** 2
+    if profile.weight_kg <= capped:
+        return profile.weight_kg, None, None
+    return (
+        capped,
+        (
+            f"protein_weight_kg = weight at BMI {cutoff.number:g} ({cutoff.source}, page "
+            f"{cutoff.page}) for this height, used instead of actual weight (project default)"
+        ),
+        cutoff.page,
     )
 
 
@@ -27,18 +35,21 @@ def protein_target(profile: HealthProfile, constants: Constants) -> TargetValue:
     if profile.diet_type in constants.default_list("vegetarian_floor_diet_types"):
         per_kg = constants.default("vegetarian_protein_floor_per_kg")
         label = "vegetarian figure"
-    weight, adjusted = _protein_weight(profile, constants)
+    weight, capped, cap_page = _protein_weight(profile, constants)
     grams = per_kg.number * weight
     formula = f"{label} {per_kg.number:g} g/kg x protein_weight_kg"
     source, page = per_kg.source, per_kg.page
-    if adjusted:
-        formula += f"; {adjusted}"
+    if capped:
+        formula += f"; {capped}"
         if source != PROJECT_DEFAULT:
             source = f"{PROJECT_DEFAULT} + {source}"
+        page = f"{page}, DGI {cap_page}" if page else f"DGI {cap_page}"
     inputs: dict[str, InputValue] = {
         "weight_kg": profile.weight_kg,
         "protein_weight_kg": weight,
         "g_per_kg": per_kg.number,
+        "height_cm": profile.height_cm,
+        "bmi": shown_bmi(profile, constants),
     }
 
     state = state_of(profile)
@@ -77,12 +88,54 @@ def protein_share(energy: float, protein_g: float, constants: Constants) -> Targ
     )
 
 
-def carbohydrate_aim(constants: Constants) -> str:
+def carbohydrate_aim(constants: Constants) -> InfoLine:
     low = constants.get("carbohydrate_dgi_minimum")
     high = constants.get("carbohydrate_dgi_maximum")
-    return (
-        f"Aim: {low.number:g}-{high.number:g}% of energy from carbohydrate "
-        f"({low.source}, page {low.page}). Information only."
+    return InfoLine(
+        text=(
+            f"Aim: {low.number:g}-{high.number:g}% of energy from carbohydrate "
+            f"({low.source}, page {low.page}). Information only."
+        ),
+        values=[low.as_target("Lower end of the aim"), high.as_target("Upper end of the aim")],
+    )
+
+
+def protein_information(
+    share: TargetValue, constants: Constants, state: str = "none"
+) -> InfoLine | None:
+    """A line when protein is above the AMDR share of energy. Not a warning."""
+    sex = "any" if state == "none" else "female"
+    limit = constants.get("protein_amdr_maximum", sex=sex, state=state)
+    assert share.value is not None
+    if share.value <= limit.number:
+        return None
+    return InfoLine(
+        text=(
+            f"Protein provides {share.value:.1f}% of energy, above the {limit.number:g}% upper "
+            f"end of the usual range ({limit.source}, page {limit.page}). Information only."
+        ),
+        values=[share, limit.as_target("Upper end of the protein range")],
+    )
+
+
+def sodium_information(constants: Constants) -> InfoLine:
+    """The hypertension limit, beside the general adult figures. Information only."""
+    limit = constants.get("sodium_hypertension_specific")
+    general = constants.get("sodium_recommended")
+    salt = constants.get("salt_maximum")
+    return InfoLine(
+        text=(
+            f"With high blood pressure: no more than {limit.number:g} mg sodium a day "
+            f"({limit.source}, page {limit.page}). For adults generally the figure is "
+            f"{general.number:g} mg sodium (page {general.page}), with salt not more than "
+            f"{salt.number:g} g a day ({salt.source}, page {salt.page}). Information only; "
+            "follow your doctor's advice."
+        ),
+        values=[
+            limit.as_target("Daily sodium should not exceed this with high blood pressure"),
+            general.as_target("General adult sodium figure"),
+            salt.as_target("General adult salt maximum"),
+        ],
     )
 
 
@@ -125,7 +178,7 @@ def fat_and_carbohydrate(
             "fat_min_g": fat_low.number / 100 * energy / kcal_fat,
             "fat_max_g": fat_high.number / 100 * energy / kcal_fat,
         },
-        source=fat_high.source,
+        source=f"{PROJECT_DEFAULT} (aim) within the {fat_high.source} range",
         page=fat_high.page,
     )
     carbohydrate = TargetValue(

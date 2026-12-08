@@ -11,7 +11,7 @@ from tests.targets_helpers import payload, targets, woman
 
 ADVICE = "Please follow your nephrologist's or renal dietitian's advice."
 PREGNANCY_ADVICE = (
-    "Kidney disease in pregnancy needs specialist care. "
+    "Kidney disease in pregnancy or breastfeeding needs specialist care. "
     "Please follow your nephrologist's and obstetrician's advice."
 )
 WITHHELD = ("protein", "protein_percent_energy", "fat", "carbohydrate", "fibre")
@@ -156,9 +156,9 @@ def test_low_protein_share_gives_30_percent_fat_without_a_warning():
 
 
 def test_very_heavy_vegetarian_gets_adjusted_protein_and_30_percent_fat():
-    # woman 45 y, 250 kg, 160 cm vegetarian, lose: protein 22.9 x 1.6^2 = 58.6 g
+    # woman 45 y, 250 kg, 160 cm vegetarian, lose: protein 27.5 x 1.6^2 = 70.4 g
     energy = (8.1 * 250 + 845.6) * 0.91 * 1.4 - 500
-    protein = 22.9 * 1.6**2
+    protein = 27.5 * 1.6**2
     result = targets(woman(age=45, weight_kg=250, diet_type="vegetarian", goal="lose"))
     assert result.protein.value == close(protein)
     assert result.fat.value == close(energy * 0.30 / 9)

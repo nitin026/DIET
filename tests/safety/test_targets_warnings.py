@@ -10,7 +10,7 @@ from tests.targets_helpers import payload, targets, woman
 
 CKD = "please follow your nephrologist's or renal dietitian's advice."
 CKD_IN_PREGNANCY = (
-    "kidney disease in pregnancy needs specialist care. "
+    "kidney disease in pregnancy or breastfeeding needs specialist care. "
     "please follow your nephrologist's and obstetrician's advice."
 )
 MINIMUM_AGE = "at least 21"
@@ -90,9 +90,10 @@ def test_ckd_with_diabetes_returns_only_the_diabetes_ranges(conditions):
     assert all("with diabetes" in r.group for r in ranges)
 
 
-def test_ckd_without_diabetes_still_returns_all_four_ranges():
+def test_ckd_without_diabetes_returns_only_the_non_diabetes_ranges():
     ranges = targets(payload(conditions=["ckd", "hypertension"])).ckd_protein_information
-    assert len(ranges) == 4
+    assert [(r.minimum.value, r.maximum.value) for r in ranges] == [(0.55, 0.6), (1.0, 1.2)]
+    assert all("without diabetes" in r.group for r in ranges)
 
 
 # --- Pregnancy -----------------------------------------------------------------------------
@@ -114,11 +115,11 @@ def test_age_20_and_21_pregnancies_get_the_same_numbers():
 @pytest.mark.parametrize(
     ("weight", "underweight", "overweight"),
     [
-        (73.7, True, False),  # BMI 18.425 -> 18.4
-        (73.9, False, False),  # 18.475 -> 18.5
+        (73.7, True, False),  # BMI 18.425
+        (73.9, True, False),  # 18.475, shown as 18.5
         (74.0, False, False),  # 18.5
-        (91.7, False, False),  # 22.925 -> 22.9
-        (91.9, False, True),  # 22.975 -> 23.0
+        (91.7, False, False),  # 22.925
+        (91.9, False, False),  # 22.975, shown as 23.0
         (92.0, False, True),  # 23.0
         (110.0, False, True),  # 27.5
     ],
@@ -177,11 +178,11 @@ def test_no_menopause_warning_for_men_or_in_pregnancy_and_lactation(body):
 @pytest.mark.parametrize(
     ("weight", "lose_warned", "gain_warned"),
     [
-        (73.7, False, False),  # BMI 18.425 -> 18.4
-        (73.9, True, False),  # 18.475 -> 18.5
+        (73.7, False, False),  # BMI 18.425
+        (73.9, False, False),  # 18.475, shown as 18.5
         (74.0, True, False),  # 18.5
-        (91.7, True, False),  # 22.925 -> 22.9
-        (91.9, False, True),  # 22.975 -> 23.0
+        (91.7, True, False),  # 22.925
+        (91.9, True, False),  # 22.975, shown as 23.0
         (92.0, False, True),  # 23.0
         (120.0, False, True),  # 30
     ],
@@ -201,7 +202,7 @@ def test_goal_warnings_by_bmi(sex, weight, lose_warned, gain_warned):
 
     # The warnings do not cancel the requested adjustment.
     assert gain.energy.value == close(keep.energy.value + 300)
-    if weight >= 73.9:
+    if weight >= 74.0:
         assert lose.energy.value == close(keep.energy.value - min(500, 0.2 * keep.energy.value))
 
 

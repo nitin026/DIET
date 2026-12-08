@@ -60,18 +60,18 @@ def test_result_carries_the_not_medical_advice_disclaimer():
     ("weight", "category"),
     [
         # height 200 cm, so BMI = weight / 4
-        # the category uses BMI rounded to 1 decimal
-        (73.7, "underweight"),  # 18.425 -> 18.4
-        (73.9, "normal"),  # 18.475 -> 18.5
+        # the category uses the unrounded BMI
+        (73.7, "underweight"),  # 18.425
+        (73.9, "underweight"),  # 18.475, shown as 18.5
         (74.0, "normal"),  # 18.5
-        (91.7, "normal"),  # 22.925 -> 22.9
-        (91.9, "overweight"),  # 22.975 -> 23.0
+        (91.7, "normal"),  # 22.925
+        (91.9, "normal"),  # 22.975, shown as 23.0
         (92.0, "overweight"),  # 23.0
         (99.9, "overweight"),  # 24.975
         (100.0, "overweight"),  # 25.0
         (110.0, "overweight"),  # 27.5 is still overweight
-        (110.1, "overweight"),  # 27.525 -> 27.5
-        (110.3, "obese"),  # 27.575 -> 27.6
+        (110.1, "obese"),  # 27.525, shown as 27.5
+        (110.3, "obese"),  # 27.575
     ],
 )
 def test_bmi_categories(weight, category):

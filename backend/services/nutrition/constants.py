@@ -100,6 +100,9 @@ class Constants:
             raise ConstantError(f"{key} is not a list")
         return [str(item) for item in value]
 
+    def default_text(self, key: str) -> str:
+        return str(self.default(key).value)
+
     def ckd_ranges(self) -> list[tuple[str, Constant]]:
         return [
             (e["group"], self._one([e], f"CKD range {e['group']}"))

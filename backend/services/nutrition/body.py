@@ -5,10 +5,13 @@ from backend.models.targets import BmiResult, TargetValue
 from backend.services.nutrition.constants import Constants
 
 
-def bmi_value(profile: HealthProfile, constants: Constants) -> float:
-    """BMI rounded once, so the shown value, the category and every rule agree."""
-    decimals = int(constants.default("bmi_decimals").number)
-    return round(profile.weight_kg / (profile.height_cm / 100) ** 2, decimals)
+def bmi_value(profile: HealthProfile) -> float:
+    """BMI used by every rule. Only floating-point noise is removed, so exact cut-offs hold."""
+    return round(profile.weight_kg / (profile.height_cm / 100) ** 2, 9)
+
+
+def shown_bmi(profile: HealthProfile, constants: Constants) -> float:
+    return round(bmi_value(profile), int(constants.default("bmi_decimals").number))
 
 
 def assess_bmi(profile: HealthProfile, constants: Constants) -> BmiResult:
@@ -16,7 +19,7 @@ def assess_bmi(profile: HealthProfile, constants: Constants) -> BmiResult:
     over = constants.get("bmi_cutoff_overweight")
     obese = constants.get("bmi_cutoff_obesity")
     formula = constants.get("bmi_formula")
-    bmi = bmi_value(profile, constants)
+    bmi = bmi_value(profile)
 
     if bmi < under.number:
         category = "underweight"
@@ -36,7 +39,7 @@ def assess_bmi(profile: HealthProfile, constants: Constants) -> BmiResult:
 
     return BmiResult(
         bmi=TargetValue(
-            value=bmi,
+            value=shown_bmi(profile, constants),
             unit=formula.unit,
             formula=str(formula.value),
             inputs={"weight_kg": profile.weight_kg, "height_cm": profile.height_cm},

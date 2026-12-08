@@ -73,14 +73,10 @@ def test_ckd_blocks_the_plan_at_every_life_stage(stage):
 
 
 def test_ckd_protein_ranges_are_kdoqi_information():
-    # KDOQI 2020 statements 3.0.1-3.0.4, page S43, via icmr_constants.yaml external_references
+    # KDOQI 2020 statements 3.0.1 and 3.0.3 (without diabetes), page S43, via
+    # icmr_constants.yaml external_references
     ranges = targets(payload(conditions=["ckd"])).ckd_protein_information
-    assert [(r.minimum.value, r.maximum.value) for r in ranges] == [
-        (0.55, 0.6),
-        (0.6, 0.8),
-        (1.0, 1.2),
-        (1.0, 1.2),
-    ]
+    assert [(r.minimum.value, r.maximum.value) for r in ranges] == [(0.55, 0.6), (1.0, 1.2)]
     for item in ranges:
         for bound in (item.minimum, item.maximum):
             assert bound.source == "KDOQI 2020"
