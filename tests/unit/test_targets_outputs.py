@@ -57,27 +57,27 @@ def test_result_carries_the_not_medical_advice_disclaimer():
 
 
 @pytest.mark.parametrize(
-    ("weight", "category"),
+    ("weight", "category", "shown"),
     [
         # height 200 cm, so BMI = weight / 4
-        # the category uses the unrounded BMI
-        (73.7, "underweight"),  # 18.425
-        (73.9, "underweight"),  # 18.475, shown as 18.5
-        (74.0, "normal"),  # 18.5
-        (91.7, "normal"),  # 22.925
-        (91.9, "normal"),  # 22.975, shown as 23.0
-        (92.0, "overweight"),  # 23.0
-        (99.9, "overweight"),  # 24.975
-        (100.0, "overweight"),  # 25.0
-        (110.0, "overweight"),  # 27.5 is still overweight
-        (110.1, "obese"),  # 27.525, shown as 27.5
-        (110.3, "obese"),  # 27.575
+        # the category uses the unrounded BMI; the shown value is cut off, not rounded
+        (73.7, "underweight", 18.4),  # 18.425
+        (73.9, "underweight", 18.4),  # 18.475
+        (74.0, "normal", 18.5),  # 18.5
+        (91.7, "normal", 22.9),  # 22.925
+        (91.9, "normal", 22.9),  # 22.975
+        (92.0, "overweight", 23.0),  # 23.0
+        (99.9, "overweight", 24.9),  # 24.975
+        (100.0, "overweight", 25.0),  # 25.0
+        (110.0, "overweight", 27.5),  # 27.5 is still overweight
+        (110.1, "obese", 27.52),  # 27.525, two decimals just above 27.5
+        (110.3, "obese", 27.57),  # 27.575
     ],
 )
-def test_bmi_categories(weight, category):
+def test_bmi_categories(weight, category, shown):
     result = targets(payload(height_cm=200, weight_kg=weight))
     assert result.bmi.category == category
-    assert result.bmi.bmi.value == pytest.approx(weight / 4, abs=0.05)
+    assert result.bmi.bmi.value == shown
 
 
 def test_bmi_cutoffs_are_each_sourced():

@@ -11,12 +11,19 @@ from backend.main import create_app
 from backend.models.targets import TargetValue
 from backend.services.constants_loader import CONSTANTS_PATH, load_constants
 from backend.services.nutrition.macros import protein_information
-from tests.targets_helpers import MICRONUTRIENTS, payload, targets, woman
+from tests.targets_helpers import (
+    MICRONUTRIENTS,
+    expected_shown_bmi,
+    payload,
+    targets,
+    woman,
+)
 
 SEE_SOMEONE = "see a doctor or dietitian"
 SEE_DIETITIAN = "see a registered dietitian"
 CKD_START = "Chronic kidney disease"
 CKD_STAGE_START = "Kidney disease in pregnancy or breastfeeding"
+HIGH_ENERGY = "Very high energy target. Check your activity level, or see a dietitian."
 
 
 def has(result, phrase):
@@ -70,7 +77,7 @@ def test_bmi_35_blocks_the_plan(weight, blocked):
 
 
 @pytest.mark.parametrize(
-    ("weight", "goal", "blocked"),
+    ("weight", "goal", "warned"),
     [
         # man 25 y heavy: (15.1 x kg + 692.2) x 0.9 x 2.3
         (82.1, "maintain", False),  # 3999.1 kcal
@@ -79,20 +86,20 @@ def test_bmi_35_blocks_the_plan(weight, blocked):
         (82.1, "gain", True),  # 4299.1 after the surplus
     ],
 )
-def test_energy_above_4000_blocks_the_plan(weight, goal, blocked):
+def test_energy_above_4000_warns_but_does_not_block(weight, goal, warned):
     result = targets(payload(activity="heavy", height_cm=200, weight_kg=weight, goal=goal))
-    assert result.plan_allowed is not blocked
-    if blocked:
-        assert "above 4000 kcal" in result.plan_blocked_reason
-        assert SEE_DIETITIAN in result.plan_blocked_reason
-        assert has(result, SEE_DIETITIAN)
+    assert (HIGH_ENERGY in result.warnings) is warned
+    assert result.plan_allowed is True
+    assert result.plan_blocked_reason is None
     assert_targets_returned(result)
 
 
-def test_several_reasons_are_joined():
-    reason = targets(payload(weight_kg=200, activity="heavy")).plan_blocked_reason
-    assert "BMI is 35 or more" in reason
-    assert "above 4000 kcal" in reason
+def test_high_energy_adds_no_blocking_reason():
+    result = targets(payload(weight_kg=200, activity="heavy"))
+    assert HIGH_ENERGY in result.warnings
+    assert result.plan_allowed is False
+    assert "BMI is 35 or more" in result.plan_blocked_reason
+    assert "energy" not in result.plan_blocked_reason.lower()
 
 
 @pytest.mark.parametrize(
@@ -101,7 +108,7 @@ def test_several_reasons_are_joined():
         (
             payload(weight_kg=200, activity="heavy"),
             CKD_START,
-            ["BMI is 35 or more", "above 4000 kcal"],
+            ["BMI is 35 or more"],
         ),
         (woman(height_cm=200, weight_kg=60), CKD_START, ["BMI is below 16"]),
         (
@@ -135,6 +142,65 @@ def test_blocked_plan_over_the_api():
     assert data["plan_allowed"] is False
     assert SEE_DIETITIAN in data["plan_blocked_reason"]
     assert data["protein"]["value"] > 0
+
+
+# --- The shown BMI agrees with the category and the blocks ---------------------------------
+
+
+def assert_shown_bmi_agrees(height, weight):
+    """Classifying the number on screen must give the category and block actually applied."""
+    result = targets(woman(height_cm=height, weight_kg=weight))
+    shown = result.bmi.bmi.value
+    category = (
+        "underweight"
+        if shown < 18.5
+        else "normal"
+        if shown < 23
+        else "overweight"
+        if shown <= 27.5
+        else "obese"
+    )
+    assert shown == expected_shown_bmi(height, weight), (height, weight)
+    assert result.bmi.category == category, (height, weight, shown)
+    assert result.plan_allowed is (16 <= shown < 35), (height, weight, shown)
+    assert has(result, "BMI is below 16") is (shown < 16), (height, weight, shown)
+    assert has(result, "BMI is below 18.5") is (16 <= shown < 18.5), (height, weight, shown)
+    assert has(result, "BMI is 35 or more") is (shown >= 35), (height, weight, shown)
+
+
+@pytest.mark.parametrize("height", [150, 163, 170, 187, 200, 230])
+@pytest.mark.parametrize("cutoff", [16.0, 18.5, 23.0, 27.5, 35.0])
+def test_shown_bmi_agrees_around_each_boundary(height, cutoff):
+    exact = cutoff * (height / 100) ** 2
+    # a gram either side (finer than a user would type), then 0.1 kg steps
+    for offset in (-0.1, -0.001, 0.0, 0.001, 0.1, 0.2):
+        weight = round(round(exact, 3) + offset, 3)
+        if 30 <= weight <= 250:
+            assert_shown_bmi_agrees(height, weight)
+
+
+@pytest.mark.parametrize(
+    ("weight", "shown"),
+    [
+        # 200 cm: BMI = weight / 4
+        (63.999, 15.9),  # 15.99975
+        (64.0, 16.0),
+        (73.999, 18.4),  # 18.49975
+        (74.0, 18.5),
+        (91.999, 22.9),  # 22.99975
+        (92.0, 23.0),
+        (110.0, 27.5),
+        (110.001, 27.51),  # 27.50025: never reads 27.5 while obese
+        (110.04, 27.51),  # 27.51
+        (110.399, 27.59),  # 27.59975
+        (110.4, 27.6),
+        (139.999, 34.9),  # 34.99975
+        (140.0, 35.0),
+    ],
+)
+def test_shown_bmi_at_each_boundary(weight, shown):
+    assert targets(woman(height_cm=200, weight_kg=weight)).bmi.bmi.value == shown
+    assert_shown_bmi_agrees(200, weight)
 
 
 # --- Protein basis weight ------------------------------------------------------------------

@@ -1,5 +1,7 @@
 """Shared builders for the targets-engine tests."""
 
+from fractions import Fraction
+from math import floor
 from typing import Any
 
 from backend.models.profile import HealthProfile
@@ -36,6 +38,17 @@ def payload(**changes: Any) -> dict[str, Any]:
 
 def woman(**changes: Any) -> dict[str, Any]:
     return payload(**({"sex": "female", "height_cm": 160, "weight_kg": 55} | changes))
+
+
+def expected_shown_bmi(height_cm: float, weight_kg: float) -> float:
+    """BMI as it should be displayed, worked in exact fractions.
+
+    Cut off at one decimal; just above 27.5 (below 27.6) two decimals, at least 27.51.
+    """
+    bmi = Fraction(str(weight_kg)) / (Fraction(str(height_cm)) / 100) ** 2
+    if Fraction("27.5") < bmi < Fraction("27.6"):
+        return max(floor(bmi * 100), 2751) / 100
+    return floor(bmi * 10) / 10
 
 
 def targets(body: dict[str, Any]) -> DailyTargets:

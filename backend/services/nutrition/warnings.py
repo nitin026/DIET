@@ -26,7 +26,7 @@ def referrals(bmi: float, energy: float, constants: Constants) -> tuple[list[str
     underweight = constants.get("bmi_cutoff_underweight").number
     severe = constants.default("plan_block_bmi_below").number
     high = constants.default("plan_block_bmi_from").number
-    energy_limit = constants.default("plan_block_energy_above_kcal").number
+    energy_limit = constants.default("energy_warning_above_kcal").number
     if bmi < severe:
         blocks.append(
             f"BMI is below {severe:g}: no diet plan is generated. Please see a doctor or dietitian."
@@ -39,10 +39,7 @@ def referrals(bmi: float, energy: float, constants: Constants) -> tuple[list[str
             "Please see a registered dietitian."
         )
     if energy > energy_limit:
-        blocks.append(
-            f"Estimated energy is above {energy_limit:g} kcal/day: no diet plan is generated. "
-            "Please see a registered dietitian."
-        )
+        warnings.append("Very high energy target. Check your activity level, or see a dietitian.")
     return warnings + blocks, blocks
 
 

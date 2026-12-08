@@ -4015,8 +4015,8 @@ constants:
     section: Recommended intakes for other minerals in adults
     page: 27
     pdf_page: 42
-  resolution: '2000 mg is used: RDA page 27 and DGI page 73 agree. DGI page 74 (2300 mg) and RDA page
-    166 (2.3 g) give a higher figure. Chosen by the developer as the lower figure; awaiting owner confirmation.'
+  resolution: 'Resolved by the owner: 2000 mg/day, because RDA page 27 and DGI page 73 agree. The
+    2300 mg on DGI page 74 (2.3 g on RDA page 166) is not used.'
 - key: salt_maximum
   value: 5
   unit: g/day
@@ -4328,7 +4328,8 @@ project_defaults:
   value: 1
   unit: decimal places
   source: project default
-  reason: 'Owner''s rule: BMI is rounded for display only; cut-offs use the unrounded value.'
+  reason: 'Owner''s rule: the shown BMI is cut off (not rounded) at this many decimals, with one more just above the obesity cut-off;
+    cut-offs use the unrounded value.'
   enforced_in: nutrition/body.py reads this
 - key: minimum_age
   value: 18
@@ -4428,11 +4429,11 @@ project_defaults:
   source: project default
   reason: 'Owner''s rule: from this BMI a dietitian should plan the diet.'
   enforced_in: nutrition/warnings.py reads this
-- key: plan_block_energy_above_kcal
+- key: energy_warning_above_kcal
   value: 4000
   unit: kcal/day
   source: project default
-  reason: 'Owner''s rule: an energy estimate this high needs a dietitian to check it.'
+  reason: 'Owner''s rule: warn, without blocking, when the energy estimate is this high.'
   enforced_in: nutrition/warnings.py reads this
 - key: ckd_without_diabetes_shows_non_diabetes_ranges_only
   value: true

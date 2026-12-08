@@ -1,5 +1,7 @@
 """BMI with Asian-Indian cut-offs."""
 
+from decimal import ROUND_DOWN, Decimal
+
 from backend.models.profile import HealthProfile
 from backend.models.targets import BmiResult, TargetValue
 from backend.services.nutrition.constants import Constants
@@ -11,7 +13,19 @@ def bmi_value(profile: HealthProfile) -> float:
 
 
 def shown_bmi(profile: HealthProfile, constants: Constants) -> float:
-    return round(bmi_value(profile), int(constants.default("bmi_decimals").number))
+    """BMI for display, agreeing with the category and any block.
+
+    Cut off, not rounded. Obesity is "above" its cut-off, so a BMI just above it gets one more
+    decimal (and at least one step over the cut-off).
+    """
+    decimals = int(constants.default("bmi_decimals").number)
+    bmi = Decimal(str(bmi_value(profile)))
+    obesity = Decimal(str(constants.get("bmi_cutoff_obesity").number))
+    shown = bmi.quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_DOWN)
+    if bmi > obesity >= shown:
+        step = Decimal(1).scaleb(-decimals - 1)
+        shown = max(bmi.quantize(step, rounding=ROUND_DOWN), obesity + step)
+    return float(shown)
 
 
 def assess_bmi(profile: HealthProfile, constants: Constants) -> BmiResult:

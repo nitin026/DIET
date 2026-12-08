@@ -12,6 +12,7 @@ VEGETARIAN_TYPES = ["vegetarian", "vegan", "jain", "eggetarian"]
 DIETS = [*VEGETARIAN_TYPES, "non_vegetarian"]
 CONDITIONS = ["t2dm", "hypertension", "pcos", "ckd", "anaemia"]
 FLOOR = {"male": 1500, "female": 1200}
+HIGH_ENERGY = "Very high energy target. Check your activity level, or see a dietitian."
 
 
 def numbers(low: float, high: float) -> st.SearchStrategy[float]:
@@ -72,13 +73,19 @@ def check_invariants(body):
     assert result.bmr.value > 0
     assert energy >= FLOOR[body["sex"]]
     blocked_by_bmi = exact_bmi(body) < 16 or exact_bmi(body) >= 35
-    # energy is reported to 0.1, so skip the sliver around 4000 where rounding hides the side
-    if has_ckd or blocked_by_bmi or energy > 4000.05:
+    # high energy never blocks; only CKD and the BMI limits do
+    if has_ckd or blocked_by_bmi:
         assert result.plan_allowed is False
         assert result.plan_blocked_reason
-    elif energy < 3999.95:
+    else:
         assert result.plan_allowed is True
         assert result.plan_blocked_reason is None
+    # energy is reported to 0.1, so skip the sliver around 4000 where rounding hides the side
+    energy_warned = HIGH_ENERGY in result.warnings
+    if energy > 4000.05:
+        assert energy_warned
+    elif energy < 3999.95:
+        assert not energy_warned
     hypertension = "hypertension" in body.get("conditions", [])
     assert (result.sodium_information is not None) is (hypertension and not has_ckd)
     assert not any(w.startswith("Protein provides") for w in result.warnings)

@@ -15,7 +15,7 @@ from backend.models.profile import HealthProfile
 from backend.services.constants_loader import CONSTANTS_PATH, load_constants
 from backend.services.nutrition import ConstantError, Constants, compute_targets
 from backend.services.nutrition.macros import fat_and_carbohydrate
-from tests.targets_helpers import payload, targets, woman
+from tests.targets_helpers import expected_shown_bmi, payload, targets, woman
 
 DATA = yaml.safe_load(CONSTANTS_PATH.read_text(encoding="utf-8"))
 RENAL_DIETITIAN = "renal dietitian"
@@ -218,7 +218,7 @@ def test_protein_quality_warning(stage, diet, warned):
     assert not has(targets(woman(diet_type=diet)), QUALITY)
 
 
-# --- Rules use the unrounded BMI; only the shown value is rounded --------------------------
+# --- Rules use the unrounded BMI; only the shown value is cut off --------------------------
 
 
 @pytest.mark.parametrize("height", [150, 163, 170, 187])
@@ -231,7 +231,7 @@ def test_rules_use_the_unrounded_bmi(height, cutoff):
         lose = targets(body | {"goal": "lose"})
         gain = targets(body | {"goal": "gain"})
         bmi = weight / (height / 100) ** 2
-        assert lose.bmi.bmi.value == round(bmi, 1)
+        assert lose.bmi.bmi.value == expected_shown_bmi(height, weight)
 
         expected = (
             "underweight"
