@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Source PDFs are kept locally and never committed
+*.pdf
+
+# Generated from the PDFs by the icmr-lookup skill
+docs/icmr_text/
+
+.claude/settings.local.json

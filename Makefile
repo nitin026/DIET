@@ -1,0 +1,20 @@
+.PHONY: dev test test-fast lint eval
+
+dev:
+	uv run uvicorn backend.main:app --reload
+
+test:
+	uv run pytest --cov --cov-report=term-missing
+
+# Keep in step with FALLBACK in .claude/hooks/post_edit.py
+test-fast:
+	uv run pytest tests/unit tests/safety -q -x
+
+lint:
+	uv run ruff check .
+	uv run ruff format --check .
+	uv run mypy backend
+	uv run mypy --strict backend/services
+
+eval:
+	uv run python -m evals

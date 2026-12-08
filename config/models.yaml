@@ -1,0 +1,6 @@
+# Every model ID used by the project lives here. No model ID may be hardcoded elsewhere.
+# IDs under `groq` are checked at startup against Groq's list-models endpoint.
+# Format: <role>: <model id>
+groq:
+  suggester: openai/gpt-oss-120b # suggests foods
+  writer: openai/gpt-oss-20b # writes user-facing text

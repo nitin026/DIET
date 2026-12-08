@@ -1,0 +1,4171 @@
+# The only place nutrition constants may live.
+#
+# Scope: adults, adults aged 60+, pregnancy and lactation. Infants, children and
+# adolescents are NOT included.
+#
+# page      = number printed on the page ("unnumbered" if none)
+# pdf_page  = 1-based page index in the PDF file
+# age_band "adult" = the source table's Men/Women rows. No age is printed on them;
+#             60+ is listed separately. Summary tables treat 16-18 as adolescents.
+# status: conflict = the sources disagree. Code must not use such an entry until
+#             the conflict is resolved.
+# source: "NOT FOUND" with value null = not given in the PDFs. Never fill from memory.
+# external_references = published outside the project PDFs.
+# project_defaults    = choices made by this project, not from any guideline.
+documents:
+  ICMR-NIN RDA 2020:
+    title: 'Nutrient Requirements for Indians: RDA and EAR, 2020'
+    file: docs/icmr/feismo.com-rda-2020-full-ver-pr_c42c1a1305f77b0437971bf313e8344f.pdf
+  DGI 2024:
+    title: Dietary Guidelines for Indians, 2024
+    file: docs/icmr/Dietary_Guidelines_ICMR_NIN.pdf
+  KDOQI 2020:
+    title: 'KDOQI Clinical Practice Guideline for Nutrition in CKD: 2020 Update, Am J Kidney Dis 76(3)
+      Suppl 1'
+    file: external, not in docs/icmr
+constants:
+- key: bmr_equation
+  value:
+    slope_per_kg: 15.1
+    intercept: 692.2
+  unit: kcal/day = slope_per_kg * body_weight_kg + intercept
+  applies_to:
+    sex: male
+    age_band: 18-29
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 4.10 (FAO/WHO/UNU 2004 equations)
+    page: 48
+    pdf_page: 63
+  printed_age_band: 18-30
+  note: Apply bmr_reduction afterwards. Printed age labels overlap at 30 and 60; the requested bands resolve
+    the overlap.
+- key: bmr_equation
+  value:
+    slope_per_kg: 11.5
+    intercept: 873.0
+  unit: kcal/day = slope_per_kg * body_weight_kg + intercept
+  applies_to:
+    sex: male
+    age_band: 30-59
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 4.10 (FAO/WHO/UNU 2004 equations)
+    page: 48
+    pdf_page: 63
+  printed_age_band: 30-60
+  note: Apply bmr_reduction afterwards. Printed age labels overlap at 30 and 60; the requested bands resolve
+    the overlap.
+- key: bmr_equation
+  value:
+    slope_per_kg: 11.7
+    intercept: 587.7
+  unit: kcal/day = slope_per_kg * body_weight_kg + intercept
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 4.10 (FAO/WHO/UNU 2004 equations)
+    page: 48
+    pdf_page: 63
+  printed_age_band: '>60'
+  note: Apply bmr_reduction afterwards. Printed age labels overlap at 30 and 60; the requested bands resolve
+    the overlap.
+- key: bmr_equation
+  value:
+    slope_per_kg: 14.8
+    intercept: 486.6
+  unit: kcal/day = slope_per_kg * body_weight_kg + intercept
+  applies_to:
+    sex: female
+    age_band: 18-29
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 4.10 (FAO/WHO/UNU 2004 equations)
+    page: 48
+    pdf_page: 63
+  printed_age_band: 18-30
+  note: Apply bmr_reduction afterwards. Printed age labels overlap at 30 and 60; the requested bands resolve
+    the overlap.
+- key: bmr_equation
+  value:
+    slope_per_kg: 8.1
+    intercept: 845.6
+  unit: kcal/day = slope_per_kg * body_weight_kg + intercept
+  applies_to:
+    sex: female
+    age_band: 30-59
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 4.10 (FAO/WHO/UNU 2004 equations)
+    page: 48
+    pdf_page: 63
+  printed_age_band: 30-60
+  note: Apply bmr_reduction afterwards. Printed age labels overlap at 30 and 60; the requested bands resolve
+    the overlap.
+- key: bmr_equation
+  value:
+    slope_per_kg: 9.1
+    intercept: 658.5
+  unit: kcal/day = slope_per_kg * body_weight_kg + intercept
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 4.10 (FAO/WHO/UNU 2004 equations)
+    page: 48
+    pdf_page: 63
+  printed_age_band: '>60'
+  note: Apply bmr_reduction afterwards. Printed age labels overlap at 30 and 60; the requested bands resolve
+    the overlap.
+- key: bmr_reduction
+  value: 10
+  unit: percent
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Section on BMR, text below Table 4.9 and note under Table 4.10
+    page: 48
+    pdf_page: 63
+    quote: the present committee proposes to lower the BMR by 10% and 9% for adult males and females respectively
+- key: bmr_reduction
+  value: 9
+  unit: percent
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Section on BMR, text below Table 4.9 and note under Table 4.10
+    page: 48
+    pdf_page: 63
+    quote: the present committee proposes to lower the BMR by 10% and 9% for adult males and females respectively
+- key: pal
+  value: 1.4
+  unit: multiple of BMR
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    activity: sedentary
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 4.11, column ICMR 2020
+    page: 49
+    pdf_page: 64
+  note: Table 4.12 computes 1.41 / 1.80 / 2.33; Table 4.11 and the footnote of Table 4.13 give these rounded
+    values.
+- key: pal
+  value: 1.8
+  unit: multiple of BMR
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    activity: moderate
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 4.11, column ICMR 2020
+    page: 49
+    pdf_page: 64
+  note: Table 4.12 computes 1.41 / 1.80 / 2.33; Table 4.11 and the footnote of Table 4.13 give these rounded
+    values.
+- key: pal
+  value: 2.3
+  unit: multiple of BMR
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    activity: heavy
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 4.11, column ICMR 2020
+    page: 49
+    pdf_page: 64
+  note: Table 4.12 computes 1.41 / 1.80 / 2.33; Table 4.11 and the footnote of Table 4.13 give these rounded
+    values.
+- key: reference_body_weight
+  value: 65
+  unit: kg
+  applies_to:
+    sex: male
+    age_band: 19-39
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of recommendations, Reference Body Weight
+    page: 18
+    pdf_page: 33
+    quote: a body weight of 65 kg and 55 kg respectively were fixed for a normal BMI
+- key: reference_body_weight
+  value: 55
+  unit: kg
+  applies_to:
+    sex: female
+    age_band: 19-39
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of recommendations, Reference Body Weight
+    page: 18
+    pdf_page: 33
+    quote: a body weight of 65 kg and 55 kg respectively were fixed for a normal BMI
+- key: reference_body_weight
+  value: 65
+  unit: kg
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of recommendations, RDA for Elderly
+    page: 23
+    pdf_page: 38
+    quote: for the sedentary elderly man and woman weighing 65kg and 55kg
+- key: reference_body_weight
+  value: 55
+  unit: kg
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of recommendations, RDA for Elderly
+    page: 23
+    pdf_page: 38
+    quote: for the sedentary elderly man and woman weighing 65kg and 55kg
+- key: protein_ear_per_kg
+  value: 0.66
+  unit: g/kg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+- key: protein_rda_per_kg
+  value: 0.83
+  unit: g/kg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+  resolution: 'DGI 2024 (pages 7-8) bases individual diet planning on EAR. Owner''s decision: the RDA
+    stays the individual target, as it covers about 97.5 percent of people and is the safer goal for one
+    person.'
+- key: protein_requirement_low_quality_cereal_diet_per_kg
+  value: 1.0
+  unit: g/kg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+    diet: cereal based, low quality protein
+  source:
+    document: ICMR-NIN RDA 2020
+    section: 'Table 5.21, footnotes * and #'
+    page: 99
+    pdf_page: 114
+  note: The footnote calls this the protein requirement; it does not say EAR or RDA.
+- key: protein_ear_per_kg
+  value: null
+  unit: g/kg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source: NOT FOUND
+  note: Table 5.21 gives no separate per-kg value for 60+. Per-day values are in the elderly table (page
+    27).
+- key: protein_rda_per_kg
+  value: null
+  unit: g/kg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source: NOT FOUND
+  note: Table 5.21 gives no separate per-kg value for 60+. Per-day values are in the elderly table (page
+    27).
+- key: protein_ear_per_kg
+  value: 0.66
+  unit: g/kg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+- key: protein_rda_per_kg
+  value: 0.83
+  unit: g/kg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+  resolution: 'DGI 2024 (pages 7-8) bases individual diet planning on EAR. Owner''s decision: the RDA
+    stays the individual target, as it covers about 97.5 percent of people and is the safer goal for one
+    person.'
+- key: protein_requirement_low_quality_cereal_diet_per_kg
+  value: 1.0
+  unit: g/kg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+    diet: cereal based, low quality protein
+  source:
+    document: ICMR-NIN RDA 2020
+    section: 'Table 5.21, footnotes * and #'
+    page: 99
+    pdf_page: 114
+  note: The footnote calls this the protein requirement; it does not say EAR or RDA.
+- key: protein_ear_per_kg
+  value: null
+  unit: g/kg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source: NOT FOUND
+  note: Table 5.21 gives no separate per-kg value for 60+. Per-day values are in the elderly table (page
+    27).
+- key: protein_rda_per_kg
+  value: null
+  unit: g/kg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source: NOT FOUND
+  note: Table 5.21 gives no separate per-kg value for 60+. Per-day values are in the elderly table (page
+    27).
+- key: protein_extra_ear
+  value: 7.6
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 10
+    period: 2nd trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+- key: protein_extra_rda
+  value: 9.5
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 10
+    period: 2nd trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+- key: protein_extra_ear
+  value: 17.6
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 10
+    period: 3rd trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+- key: protein_extra_rda
+  value: 22.0
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 10
+    period: 3rd trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+- key: protein_extra_ear
+  value: 9.1
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 12
+    period: 2nd trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.2 (Mean extra requirement = EAR; Safe intake)
+    page: 77
+    pdf_page: 92
+- key: protein_extra_rda
+  value: 11.4
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 12
+    period: 2nd trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.2 (Mean extra requirement = EAR; Safe intake)
+    page: 77
+    pdf_page: 92
+- key: protein_extra_ear
+  value: 21.2
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 12
+    period: 3rd trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.2 (Mean extra requirement = EAR; Safe intake)
+    page: 77
+    pdf_page: 92
+- key: protein_extra_rda
+  value: 26.3
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 12
+    period: 3rd trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.2 (Mean extra requirement = EAR; Safe intake)
+    page: 77
+    pdf_page: 92
+- key: protein_extra_rda
+  value: 0.5
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 10
+    period: 1st trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.3 (safe intake)
+    page: 77
+    pdf_page: 92
+- key: protein_extra_rda
+  value: 0.6
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 12
+    period: 1st trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.3 (safe intake)
+    page: 77
+    pdf_page: 92
+- key: protein_extra_unspecified_type
+  value: 8
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    period: 2nd trimester
+  source:
+    document: DGI 2024
+    section: Guideline 2, text
+    page: 14
+    pdf_page: 31
+  status: conflict
+  note: 'DGI does not say EAR or RDA and gives no weight-gain basis. Compare RDA 2020 Table 5.21: EAR
+    7.6/17.6, RDA 9.5/22.0.'
+- key: protein_extra_unspecified_type
+  value: 18
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    period: 3rd trimester
+  source:
+    document: DGI 2024
+    section: Guideline 2, text
+    page: 14
+    pdf_page: 31
+  status: conflict
+  note: 'DGI does not say EAR or RDA and gives no weight-gain basis. Compare RDA 2020 Table 5.21: EAR
+    7.6/17.6, RDA 9.5/22.0.'
+- key: protein_extra_ear
+  value: 13.6
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+    period: 0-6 months
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+- key: protein_extra_rda
+  value: 16.9
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+    period: 0-6 months
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+  note: Summary RDA table (page 25) prints +17.0. Table 5.4 (page 78) agrees with 16.9.
+  resolution: 'Rounding only: RDA page 78 says the figures round off to 17 and 13 g/day.'
+- key: protein_extra_ear
+  value: 10.6
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+    period: 7-12 months
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+- key: protein_extra_rda
+  value: 13.2
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+    period: 7-12 months
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21
+    page: 99
+    pdf_page: 114
+  note: Tables 5.4 and 5.21 print this period as 6-12 months.
+  resolution: 'Rounding only: RDA page 78 says the figures round off to 17 and 13 g/day.'
+- key: energy_extra
+  value: 350
+  unit: kcal/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 10-12
+    period: 2nd trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Text beside Table 4.15; also Table 4.23 (page 68)
+    page: 54
+    pdf_page: 69
+  note: Rounded recommendation. Table 4.15 averages 310 (10 kg) and 375 (12 kg). Stated for a 55 kg woman.
+    DGI page 16 adds 100 kcal more for undernourished women.
+- key: energy_extra
+  value: 350
+  unit: kcal/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 10-12
+    period: 3rd trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Text beside Table 4.15; also Table 4.23 (page 68)
+    page: 54
+    pdf_page: 69
+  note: Rounded recommendation. Table 4.15 averages 310 (10 kg) and 375 (12 kg). Stated for a 55 kg woman.
+    DGI page 16 adds 100 kcal more for undernourished women.
+- key: energy_extra
+  value: 70
+  unit: kcal/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 10
+    period: 1st trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 4.15
+    page: 54
+    pdf_page: 69
+- key: energy_extra
+  value: 85
+  unit: kcal/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    gestational_weight_gain_kg: 12
+    period: 1st trimester
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 4.15
+    page: 54
+    pdf_page: 69
+- key: energy_extra
+  value: 600
+  unit: kcal/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+    period: 0-6 months
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Section 4.7.2; also Table 4.23 (page 68)
+    page: 54
+    pdf_page: 69
+  note: RDA page 54 states this for exclusive breastfeeding.
+- key: energy_extra
+  value: 520
+  unit: kcal/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+    period: 7-12 months
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Section 4.7.2; also Table 4.23 (page 68)
+    page: 54
+    pdf_page: 69
+  note: RDA page 54 states this for partial breastfeeding.
+- key: visible_fat_rda2020
+  value: 25
+  unit: g/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+    activity: sedentary
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 6.4
+    page: 114
+    pdf_page: 129
+  status: conflict
+  note: 'RDA 2020 is inconsistent: page 19 calls the adult activity values upper limits; the text above
+    Table 6.4 (page 114) calls them minimum levels. Do not use as either until the project decides.'
+- key: visible_fat_limit_dgi2024
+  value: 30
+  unit: g/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+    activity: sedentary
+  source:
+    document: DGI 2024
+    section: Guideline 7, How much visible fats do we need?
+    page: 54
+    pdf_page: 71
+  status: conflict
+  note: DGI upper limit. RDA 2020 gives lower figures that it calls upper limits on page 19 and minimum
+    levels on page 114. Do not use until the project decides.
+- key: visible_fat_rda2020
+  value: 30
+  unit: g/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+    activity: moderate
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 6.4
+    page: 114
+    pdf_page: 129
+  status: conflict
+  note: 'RDA 2020 is inconsistent: page 19 calls the adult activity values upper limits; the text above
+    Table 6.4 (page 114) calls them minimum levels. Do not use as either until the project decides.'
+- key: visible_fat_limit_dgi2024
+  value: 40
+  unit: g/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+    activity: moderate
+  source:
+    document: DGI 2024
+    section: Guideline 7, How much visible fats do we need?
+    page: 54
+    pdf_page: 71
+  status: conflict
+  note: DGI upper limit. RDA 2020 gives lower figures that it calls upper limits on page 19 and minimum
+    levels on page 114. Do not use until the project decides.
+- key: visible_fat_rda2020
+  value: 40
+  unit: g/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+    activity: heavy
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 6.4
+    page: 114
+    pdf_page: 129
+  status: conflict
+  note: 'RDA 2020 is inconsistent: page 19 calls the adult activity values upper limits; the text above
+    Table 6.4 (page 114) calls them minimum levels. Do not use as either until the project decides.'
+- key: visible_fat_limit_dgi2024
+  value: 50
+  unit: g/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+    activity: heavy
+  source:
+    document: DGI 2024
+    section: Guideline 7, How much visible fats do we need?
+    page: 54
+    pdf_page: 71
+  status: conflict
+  note: DGI upper limit. RDA 2020 gives lower figures that it calls upper limits on page 19 and minimum
+    levels on page 114. Do not use until the project decides.
+- key: visible_fat_rda2020
+  value: 20
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+    activity: sedentary
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 6.4
+    page: 114
+    pdf_page: 129
+  status: conflict
+  note: 'RDA 2020 is inconsistent: page 19 calls the adult activity values upper limits; the text above
+    Table 6.4 (page 114) calls them minimum levels. Do not use as either until the project decides.'
+- key: visible_fat_limit_dgi2024
+  value: 20
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+    activity: sedentary
+  source:
+    document: DGI 2024
+    section: Guideline 7, How much visible fats do we need?
+    page: 54
+    pdf_page: 71
+  note: DGI upper limit. RDA 2020 gives lower figures that it calls upper limits on page 19 and minimum
+    levels on page 114. Do not use until the project decides.
+- key: visible_fat_rda2020
+  value: 25
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+    activity: moderate
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 6.4
+    page: 114
+    pdf_page: 129
+  status: conflict
+  note: 'RDA 2020 is inconsistent: page 19 calls the adult activity values upper limits; the text above
+    Table 6.4 (page 114) calls them minimum levels. Do not use as either until the project decides.'
+- key: visible_fat_limit_dgi2024
+  value: 30
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+    activity: moderate
+  source:
+    document: DGI 2024
+    section: Guideline 7, How much visible fats do we need?
+    page: 54
+    pdf_page: 71
+  status: conflict
+  note: DGI upper limit. RDA 2020 gives lower figures that it calls upper limits on page 19 and minimum
+    levels on page 114. Do not use until the project decides.
+- key: visible_fat_rda2020
+  value: 30
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+    activity: heavy
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 6.4
+    page: 114
+    pdf_page: 129
+  status: conflict
+  note: 'RDA 2020 is inconsistent: page 19 calls the adult activity values upper limits; the text above
+    Table 6.4 (page 114) calls them minimum levels. Do not use as either until the project decides.'
+- key: visible_fat_limit_dgi2024
+  value: 40
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+    activity: heavy
+  source:
+    document: DGI 2024
+    section: Guideline 7, How much visible fats do we need?
+    page: 54
+    pdf_page: 71
+  status: conflict
+  note: DGI upper limit. RDA 2020 gives lower figures that it calls upper limits on page 19 and minimum
+    levels on page 114. Do not use until the project decides.
+- key: visible_fat_rda2020
+  value: 30
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 6.4
+    page: 114
+    pdf_page: 129
+  note: 'RDA 2020 is inconsistent: page 19 calls the adult activity values upper limits; the text above
+    Table 6.4 (page 114) calls them minimum levels. Do not use as either until the project decides. DGI
+    Table 1.6 (page 11) suggests 30 g in pregnancy and 35 g in lactation.'
+  status: conflict
+- key: visible_fat_rda2020
+  value: 30
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 6.4
+    page: 114
+    pdf_page: 129
+  note: 'RDA 2020 is inconsistent: page 19 calls the adult activity values upper limits; the text above
+    Table 6.4 (page 114) calls them minimum levels. Do not use as either until the project decides. DGI
+    Table 1.6 (page 11) suggests 30 g in pregnancy and 35 g in lactation.'
+  status: conflict
+- key: total_fat_minimum
+  value: 20
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 6.4
+    page: 114
+    pdf_page: 129
+- key: total_fat_maximum
+  value: 30
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Maximum levels, text above Table 6.4
+    page: 114
+    pdf_page: 129
+    quote: should not exceed 30% E
+  note: The AMDR table (page 27) gives 15-35 percent for adults. DGI PDF page 16 (unnumbered) says less
+    than or equal to 30.
+  resolution: 'RDA page 114: should not exceed 30% E, between 20-30% E. Matches the project rule.'
+- key: energy_share_cereals_millets
+  value: 42
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2a (2000 kcal, vegetarian)
+    page: 7
+    pdf_page: 24
+- key: energy_share_pulses
+  value: 14
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2a (2000 kcal, vegetarian)
+    page: 7
+    pdf_page: 24
+- key: energy_share_milk_curd
+  value: 11
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2a (2000 kcal, vegetarian)
+    page: 7
+    pdf_page: 24
+- key: energy_share_vegetables_glv
+  value: 9
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2a (2000 kcal, vegetarian)
+    page: 7
+    pdf_page: 24
+- key: energy_share_fruits
+  value: 3
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2a (2000 kcal, vegetarian)
+    page: 7
+    pdf_page: 24
+- key: energy_share_nuts_seeds
+  value: 9
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2a (2000 kcal, vegetarian)
+    page: 7
+    pdf_page: 24
+- key: energy_share_fats_oils
+  value: 12
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2a (2000 kcal, vegetarian)
+    page: 7
+    pdf_page: 24
+- key: energy_share_cereals_millets
+  value: 45
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: non-vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2b (2000 kcal, non-vegetarian)
+    page: 7
+    pdf_page: 24
+  status: conflict
+  note: Table 1.2b percentages add to 104. Its kcal column implies about 44 for cereals and 8 for nuts.
+- key: energy_share_pulses
+  value: 9
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: non-vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2b (2000 kcal, non-vegetarian)
+    page: 7
+    pdf_page: 24
+  status: conflict
+  note: Table 1.2b percentages add to 104. Its kcal column implies about 44 for cereals and 8 for nuts.
+- key: energy_share_chicken_meat_eggs
+  value: 5
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: non-vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2b (2000 kcal, non-vegetarian)
+    page: 7
+    pdf_page: 24
+  status: conflict
+  note: Table 1.2b percentages add to 104. Its kcal column implies about 44 for cereals and 8 for nuts.
+- key: energy_share_milk_curd
+  value: 11
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: non-vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2b (2000 kcal, non-vegetarian)
+    page: 7
+    pdf_page: 24
+  status: conflict
+  note: Table 1.2b percentages add to 104. Its kcal column implies about 44 for cereals and 8 for nuts.
+- key: energy_share_vegetables_glv
+  value: 8
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: non-vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2b (2000 kcal, non-vegetarian)
+    page: 7
+    pdf_page: 24
+  status: conflict
+  note: Table 1.2b percentages add to 104. Its kcal column implies about 44 for cereals and 8 for nuts.
+- key: energy_share_fruits
+  value: 3
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: non-vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2b (2000 kcal, non-vegetarian)
+    page: 7
+    pdf_page: 24
+  status: conflict
+  note: Table 1.2b percentages add to 104. Its kcal column implies about 44 for cereals and 8 for nuts.
+- key: energy_share_nuts_seeds
+  value: 11
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: non-vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2b (2000 kcal, non-vegetarian)
+    page: 7
+    pdf_page: 24
+  status: conflict
+  note: Table 1.2b percentages add to 104. Its kcal column implies about 44 for cereals and 8 for nuts.
+- key: energy_share_fats_oils
+  value: 12
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+    diet: non-vegetarian
+  source:
+    document: DGI 2024
+    section: Table 1.2b (2000 kcal, non-vegetarian)
+    page: 7
+    pdf_page: 24
+  status: conflict
+  note: Table 1.2b percentages add to 104. Its kcal column implies about 44 for cereals and 8 for nuts.
+- key: energy_share_text_cereals_maximum
+  value: 45
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Introduction, My Plate for the Day text
+    page: unnumbered
+    pdf_page: 16
+- key: energy_share_text_pulses_eggs_flesh
+  value: 14-15
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Introduction, My Plate for the Day text
+    page: unnumbered
+    pdf_page: 16
+- key: energy_share_text_nuts_oilseeds_milk
+  value: 8-10
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Introduction, My Plate for the Day text
+    page: unnumbered
+    pdf_page: 16
+  status: conflict
+  note: Tables 1.2a and 1.2b give nuts plus milk as 20 and 22 percent.
+- key: fibre_ai
+  value: 30
+  unit: g/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+    activity: sedentary
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 7.4
+    page: 125
+    pdf_page: 140
+- key: fibre_ai
+  value: 40
+  unit: g/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+    activity: moderate
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 7.4
+    page: 125
+    pdf_page: 140
+- key: fibre_ai
+  value: 50
+  unit: g/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+    activity: heavy
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 7.4
+    page: 125
+    pdf_page: 140
+- key: fibre_ai
+  value: 25
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+    activity: sedentary
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 7.4
+    page: 125
+    pdf_page: 140
+- key: fibre_ai
+  value: 30
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+    activity: moderate
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 7.4
+    page: 125
+    pdf_page: 140
+- key: fibre_ai
+  value: 40
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+    activity: heavy
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 7.4
+    page: 125
+    pdf_page: 140
+- key: fibre_ai_per_1000_kcal
+  value: 15
+  unit: g/1000 kcal
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 7.4
+    page: 125
+    pdf_page: 140
+- key: fibre_ai
+  value: 30
+  unit: g/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+  note: Printed in the RDA row of the elderly table; Table 7.4 calls fibre values AI.
+- key: fibre_ai
+  value: 25
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+  note: Printed in the RDA row of the elderly table; Table 7.4 calls fibre values AI.
+- key: fibre_ai
+  value: null
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source: NOT FOUND
+  note: Table 7.4 (page 125) gives no value and says no additional allowance is given.
+- key: fibre_ai
+  value: null
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source: NOT FOUND
+  note: Table 7.4 (page 125) gives no value and says no additional allowance is given.
+- key: fibre_ear
+  value: null
+  unit: g/day
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source: NOT FOUND
+  note: Only an Adequate Intake is given for fibre.
+- key: fibre_rda
+  value: null
+  unit: g/day
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source: NOT FOUND
+  note: Only an Adequate Intake is given for fibre.
+- key: fibre_tul
+  value: null
+  unit: g/day
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source: NOT FOUND
+  note: Only an Adequate Intake is given for fibre.
+- key: iron_ear
+  value: 11
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 181
+  also_on_pdf_page: 198
+- key: iron_ear
+  value: 15
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 181
+  also_on_pdf_page: 198
+- key: iron_ear
+  value: 21
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 181
+  also_on_pdf_page: 198
+  note: Average of three trimesters, 12 kg gestational weight gain (Table 9.7 footnote).
+  user_note: RDA 2020 derives this for a 12 kg pregnancy weight gain, unlike the 10 kg used for energy
+    and protein here.
+- key: iron_ear
+  value: 16
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 181
+  also_on_pdf_page: 198
+- key: iron_ear
+  value: 11
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: iron_ear
+  value: 11
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: iron_rda
+  value: 19
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 181
+  also_on_pdf_page: 198
+- key: iron_rda
+  value: 29
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 181
+  also_on_pdf_page: 198
+- key: iron_rda
+  value: 27
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 181
+  also_on_pdf_page: 198
+  note: Average of three trimesters, 12 kg gestational weight gain (Table 9.7 footnote).
+  user_note: RDA 2020 derives this for a 12 kg pregnancy weight gain, unlike the 10 kg used for energy
+    and protein here.
+- key: iron_rda
+  value: 23
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 181
+  also_on_pdf_page: 198
+- key: iron_rda
+  value: 19
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: iron_rda
+  value: 19
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: iron_tul
+  value: 45
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: iron_tul
+  value: 45
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: iron_tul
+  value: 45
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: iron_tul
+  value: 45
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: calcium_ear
+  value: 800
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 151
+  also_on_pdf_page: 168
+- key: calcium_ear
+  value: 800
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 151
+  also_on_pdf_page: 168
+- key: calcium_ear
+  value: 800
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 151
+  also_on_pdf_page: 168
+- key: calcium_ear
+  value: 1000
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 151
+  also_on_pdf_page: 168
+- key: calcium_ear
+  value: 1000
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: calcium_ear
+  value: 1000
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: calcium_rda
+  value: 1000
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 151
+  also_on_pdf_page: 168
+- key: calcium_rda
+  value: 1000
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 151
+  also_on_pdf_page: 168
+- key: calcium_rda
+  value: 1000
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 151
+  also_on_pdf_page: 168
+- key: calcium_rda
+  value: 1200
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 151
+  also_on_pdf_page: 168
+- key: calcium_rda
+  value: 1200
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: calcium_rda
+  value: 1200
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: calcium_ear
+  value: 1000
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: post-menopausal
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 8.1.7
+    page: 151
+    pdf_page: 168
+- key: calcium_rda
+  value: 1200
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: post-menopausal
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 8.1.7
+    page: 151
+    pdf_page: 168
+- key: calcium_tul
+  value: 2500
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: calcium_tul
+  value: 2500
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: calcium_tul
+  value: 2500
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: calcium_tul
+  value: 2500
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: zinc_ear
+  value: 14.1
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 189
+  also_on_pdf_page: 206
+- key: zinc_ear
+  value: 11.0
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 189
+  also_on_pdf_page: 206
+- key: zinc_ear
+  value: 12.0
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 189
+  also_on_pdf_page: 206
+  note: Average of three trimesters, 10 kg gestational weight gain (Table 10.1 footnote).
+- key: zinc_ear
+  value: 11.8
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 189
+  also_on_pdf_page: 206
+- key: zinc_ear
+  value: 14
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: zinc_ear
+  value: 11
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: zinc_rda
+  value: 17
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 189
+  also_on_pdf_page: 206
+- key: zinc_rda
+  value: 13.2
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 189
+  also_on_pdf_page: 206
+- key: zinc_rda
+  value: 14.5
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 189
+  also_on_pdf_page: 206
+  note: Average of three trimesters, 10 kg gestational weight gain (Table 10.1 footnote).
+- key: zinc_rda
+  value: 14.1
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 189
+  also_on_pdf_page: 206
+- key: zinc_rda
+  value: 17
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: zinc_rda
+  value: 13.2
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: zinc_tul
+  value: 40
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: zinc_tul
+  value: 40
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: zinc_tul
+  value: 40
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: zinc_tul
+  value: 40
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: folate_ear
+  value: 250
+  unit: ug/day dietary folate
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 247
+  also_on_pdf_page: 266
+- key: folate_ear
+  value: 180
+  unit: ug/day dietary folate
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 247
+  also_on_pdf_page: 266
+- key: folate_ear
+  value: 480
+  unit: ug/day dietary folate
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 247
+  also_on_pdf_page: 266
+- key: folate_ear
+  value: 280
+  unit: ug/day dietary folate
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 247
+  also_on_pdf_page: 266
+- key: folate_ear
+  value: 250
+  unit: ug/day dietary folate
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: folate_ear
+  value: 180
+  unit: ug/day dietary folate
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: folate_rda
+  value: 300
+  unit: ug/day dietary folate
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 247
+  also_on_pdf_page: 266
+- key: folate_rda
+  value: 220
+  unit: ug/day dietary folate
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 247
+  also_on_pdf_page: 266
+- key: folate_rda
+  value: 570
+  unit: ug/day dietary folate
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 247
+  also_on_pdf_page: 266
+  note: Summary text (page 22) says 300 ug is added to the woman's value, which would give 520, not 570.
+  resolution: 570 is printed in both the summary (page 25) and chapter tables. The +300 on page 22 fits
+    the EAR (180+300=480), from which the RDA is derived.
+- key: folate_rda
+  value: 330
+  unit: ug/day dietary folate
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 247
+  also_on_pdf_page: 266
+  note: Summary text (page 22) adds 100 ug to the woman's value, which would give 320; the tables print
+    330 (pages 25 and 247).
+- key: folate_rda
+  value: 300
+  unit: ug/day dietary folate
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: folate_rda
+  value: 200
+  unit: ug/day dietary folate
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+  note: Elderly table prints 200, below the 220 for younger adult women.
+- key: folate_tul
+  value: 1000
+  unit: ug/day, form not stated
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: 'Table 12.5.4 footnote: 1 ug dietary folate = 0.5 ug synthetic folic acid (empty stomach) or 0.6
+    ug with meals. The TUL does not say which form it counts.'
+- key: folate_tul
+  value: 1000
+  unit: ug/day, form not stated
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: 'Table 12.5.4 footnote: 1 ug dietary folate = 0.5 ug synthetic folic acid (empty stomach) or 0.6
+    ug with meals. The TUL does not say which form it counts.'
+- key: folate_tul
+  value: 1000
+  unit: ug/day, form not stated
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: 'Table 12.5.4 footnote: 1 ug dietary folate = 0.5 ug synthetic folic acid (empty stomach) or 0.6
+    ug with meals. The TUL does not say which form it counts.'
+- key: folate_tul
+  value: 1000
+  unit: ug/day, form not stated
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: 'Table 12.5.4 footnote: 1 ug dietary folate = 0.5 ug synthetic folic acid (empty stomach) or 0.6
+    ug with meals. The TUL does not say which form it counts.'
+- key: vitamin_b12_ear
+  value: 2.0
+  unit: ug/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 253
+  also_on_pdf_page: 272
+- key: vitamin_b12_ear
+  value: 2.0
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 253
+  also_on_pdf_page: 272
+- key: vitamin_b12_extra_ear
+  value: 0.2
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 253
+  also_on_pdf_page: 272
+  note: Increment added to the non-pregnant, non-lactating woman's value.
+- key: vitamin_b12_extra_ear
+  value: 0.8
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 253
+  also_on_pdf_page: 272
+  note: Increment added to the non-pregnant, non-lactating woman's value.
+- key: vitamin_b12_ear
+  value: 2.0
+  unit: ug/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: vitamin_b12_ear
+  value: 2.0
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: vitamin_b12_rda
+  value: 2.2
+  unit: ug/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 253
+  also_on_pdf_page: 272
+- key: vitamin_b12_rda
+  value: 2.2
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 253
+  also_on_pdf_page: 272
+- key: vitamin_b12_extra_rda
+  value: 0.25
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 253
+  also_on_pdf_page: 272
+  note: Increment added to the non-pregnant, non-lactating woman's value.
+- key: vitamin_b12_extra_rda
+  value: 1.0
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 253
+  also_on_pdf_page: 272
+  note: Increment added to the non-pregnant, non-lactating woman's value.
+- key: vitamin_b12_rda
+  value: 2.2
+  unit: ug/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: vitamin_b12_rda
+  value: 2.2
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: vitamin_b12_tul
+  value: null
+  unit: ug/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source: NOT FOUND
+  note: Section 12.6.4 (page 253) says the evidence is not sufficient to derive a TUL.
+- key: vitamin_b12_tul
+  value: null
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source: NOT FOUND
+  note: Section 12.6.4 (page 253) says the evidence is not sufficient to derive a TUL.
+- key: vitamin_b12_tul
+  value: null
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source: NOT FOUND
+  note: Section 12.6.4 (page 253) says the evidence is not sufficient to derive a TUL.
+- key: vitamin_b12_tul
+  value: null
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source: NOT FOUND
+  note: Section 12.6.4 (page 253) says the evidence is not sufficient to derive a TUL.
+- key: vitamin_a_ear
+  value: 460
+  unit: ug RAE/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 275
+  also_on_pdf_page: 296
+  note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+- key: vitamin_a_ear
+  value: 390
+  unit: ug RAE/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 275
+  also_on_pdf_page: 296
+  note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+- key: vitamin_a_ear
+  value: 406
+  unit: ug RAE/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 275
+  also_on_pdf_page: 296
+  note: Unit per chapter Table 13.1.8 (page 275), footnoted RAE. The summary tables print ug.
+- key: vitamin_a_ear
+  value: 720
+  unit: ug RAE/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 275
+  also_on_pdf_page: 296
+  note: Unit per chapter Table 13.1.8 (page 275), footnoted RAE. The summary tables print ug.
+- key: vitamin_a_ear
+  value: 460
+  unit: ug RAE/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+  note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+- key: vitamin_a_ear
+  value: 390
+  unit: ug RAE/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+  note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+- key: vitamin_a_rda
+  value: 1000
+  unit: ug RAE/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 275
+  also_on_pdf_page: 296
+  note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+- key: vitamin_a_rda
+  value: 840
+  unit: ug RAE/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 275
+  also_on_pdf_page: 296
+  note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+- key: vitamin_a_rda
+  value: 900
+  unit: ug RAE/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 275
+  also_on_pdf_page: 296
+  note: Unit per chapter Table 13.1.8 (page 275), footnoted RAE. The summary tables print ug.
+- key: vitamin_a_rda
+  value: 950
+  unit: ug RAE/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 275
+  also_on_pdf_page: 296
+  note: Unit per chapter Table 13.1.8 (page 275), footnoted RAE. The summary tables print ug.
+- key: vitamin_a_rda
+  value: 1000
+  unit: ug RAE/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+  note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+- key: vitamin_a_rda
+  value: 840
+  unit: ug RAE/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+  note: Unit per chapter Table 13.1.7 (page 274). The summary tables print ug.
+- key: vitamin_a_tul
+  value: 3000
+  unit: ug/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
+    from plant foods.
+  user_note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
+    from plant foods.
+- key: vitamin_a_tul
+  value: 3000
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
+    from plant foods.
+  user_note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
+    from plant foods.
+- key: vitamin_a_tul
+  value: 3000
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
+    from plant foods.
+  user_note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
+    from plant foods.
+- key: vitamin_a_tul
+  value: 3000
+  unit: ug/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
+    from plant foods.
+  user_note: The toxicity evidence (RDA pages 275-276) concerns preformed vitamin A (retinol), not carotenoids
+    from plant foods.
+- key: vitamin_c_ear
+  value: 65
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 260
+  also_on_pdf_page: 279
+- key: vitamin_c_ear
+  value: 55
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 260
+  also_on_pdf_page: 279
+- key: vitamin_c_extra_ear
+  value: 10
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 260
+  also_on_pdf_page: 279
+  note: Increment added to the non-pregnant, non-lactating woman's value.
+- key: vitamin_c_extra_ear
+  value: 40
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 260
+  also_on_pdf_page: 279
+  note: Increment added to the non-pregnant, non-lactating woman's value.
+- key: vitamin_c_ear
+  value: 65
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: vitamin_c_ear
+  value: 55
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: vitamin_c_rda
+  value: 80
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 260
+  also_on_pdf_page: 279
+- key: vitamin_c_rda
+  value: 65
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 260
+  also_on_pdf_page: 279
+- key: vitamin_c_extra_rda
+  value: 15
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 260
+  also_on_pdf_page: 279
+  note: Increment added to the non-pregnant, non-lactating woman's value.
+- key: vitamin_c_extra_rda
+  value: 50
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 260
+  also_on_pdf_page: 279
+  note: Increment added to the non-pregnant, non-lactating woman's value.
+- key: vitamin_c_rda
+  value: 80
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: vitamin_c_rda
+  value: 65
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: vitamin_c_tul
+  value: 2000
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: vitamin_c_tul
+  value: 2000
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: vitamin_c_tul
+  value: 2000
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: vitamin_c_tul
+  value: 2000
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: vitamin_d_ear
+  value: 400
+  unit: IU/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 285
+  also_on_pdf_page: 306
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_ear
+  value: 400
+  unit: IU/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 285
+  also_on_pdf_page: 306
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_ear
+  value: 400
+  unit: IU/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 285
+  also_on_pdf_page: 306
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_ear
+  value: 400
+  unit: IU/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 285
+  also_on_pdf_page: 306
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_ear
+  value: 400
+  unit: IU/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_ear
+  value: 400
+  unit: IU/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_rda
+  value: 600
+  unit: IU/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 285
+  also_on_pdf_page: 306
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_rda
+  value: 600
+  unit: IU/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 285
+  also_on_pdf_page: 306
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_rda
+  value: 600
+  unit: IU/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 285
+  also_on_pdf_page: 306
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_rda
+  value: 600
+  unit: IU/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 285
+  also_on_pdf_page: 306
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_rda
+  value: 800
+  unit: IU/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_rda
+  value: 800
+  unit: IU/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+  note: 'Chapter Table 13.2.1: 400 IU = 10 ug, 600 IU = 15 ug; stated for minimal sun exposure.'
+  user_note: RDA 2020 sets this for minimal sun exposure (page 285).
+- key: vitamin_d_tul
+  value: 4000
+  unit: IU/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: vitamin_d_tul
+  value: 4000
+  unit: IU/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+- key: vitamin_d_tul
+  value: 4000
+  unit: IU/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: Page 285 says data are not adequate for a separate TUL in pregnancy and lactation, while the TUL
+    table prints 4000.
+  resolution: The printed TUL table value (same as adults) is used as the cap.
+- key: vitamin_d_tul
+  value: 4000
+  unit: IU/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: Page 285 says data are not adequate for a separate TUL in pregnancy and lactation, while the TUL
+    table prints 4000.
+  resolution: The printed TUL table value (same as adults) is used as the cap.
+- key: magnesium_ear
+  value: 370
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 163
+  also_on_pdf_page: 180
+- key: magnesium_ear
+  value: 310
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 163
+  also_on_pdf_page: 180
+- key: magnesium_ear
+  value: 370
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 163
+  also_on_pdf_page: 180
+- key: magnesium_ear
+  value: 335
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of EAR for Indians
+    page: 24
+    pdf_page: 39
+  also_on_page: 163
+  also_on_pdf_page: 180
+- key: magnesium_ear
+  value: 370
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: magnesium_ear
+  value: 310
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: magnesium_rda
+  value: 440
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 163
+  also_on_pdf_page: 180
+- key: magnesium_rda
+  value: 370
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 163
+  also_on_pdf_page: 180
+- key: magnesium_rda
+  value: 440
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 163
+  also_on_pdf_page: 180
+- key: magnesium_rda
+  value: 400
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Summary of RDA for Indians
+    page: 25
+    pdf_page: 40
+  also_on_page: 163
+  also_on_pdf_page: 180
+- key: magnesium_rda
+  value: 440
+  unit: mg/day
+  applies_to:
+    sex: male
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: magnesium_rda
+  value: 370
+  unit: mg/day
+  applies_to:
+    sex: female
+    age_band: 60+
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Daily nutrient recommendations for the elderly
+    page: 27
+    pdf_page: 42
+- key: magnesium_tul
+  value: 350
+  unit: mg/day from supplements or medicines only
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: Applies ONLY to non-dietary (supplement or pharmacological) magnesium, never to food intake.
+  user_note: Applies only to magnesium from supplements or medicines, not from food.
+- key: magnesium_tul
+  value: 350
+  unit: mg/day from supplements or medicines only
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: Applies ONLY to non-dietary (supplement or pharmacological) magnesium, never to food intake.
+  user_note: Applies only to magnesium from supplements or medicines, not from food.
+- key: magnesium_tul
+  value: 350
+  unit: mg/day from supplements or medicines only
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: Applies ONLY to non-dietary (supplement or pharmacological) magnesium, never to food intake.
+  user_note: Applies only to magnesium from supplements or medicines, not from food.
+- key: magnesium_tul
+  value: 350
+  unit: mg/day from supplements or medicines only
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Tolerable Upper Limit table
+    page: 28
+    pdf_page: 43
+  note: Applies ONLY to non-dietary (supplement or pharmacological) magnesium, never to food intake.
+  user_note: Applies only to magnesium from supplements or medicines, not from food.
+- key: energy_per_gram_protein
+  value: 4
+  unit: kcal/g
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Proteins
+    page: 9
+    pdf_page: 26
+- key: energy_per_gram_carbohydrate
+  value: 4
+  unit: kcal/g
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Carbohydrates
+    page: 8
+    pdf_page: 25
+- key: energy_per_gram_fat
+  value: 9
+  unit: kcal/g
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Fats
+    page: 9
+    pdf_page: 26
+- key: bmi_cutoff_underweight
+  value: 18.5
+  unit: kg/m2
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: 'How much weight gain is recommended: underweight (BMI <18.5)'
+    page: 14
+    pdf_page: 31
+  note: Page 63 gives 18.5 to 23 as the recommended range.
+- key: bmi_cutoff_overweight
+  value: 23
+  unit: kg/m2
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 9, Overweight (Asian cut-offs)
+    page: 63
+    pdf_page: 80
+  note: Overweight from 23 up to and including 27.5. Page 63 says 'over 23'; page 14 gives 23-27.5, and
+    the project counts 23.0 as overweight.
+- key: protein_tul_percent_energy
+  value: 40
+  unit: percent of energy, must be below
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21, TUL (PE ratio)
+    page: 99
+    pdf_page: 114
+- key: protein_tul_percent_energy
+  value: 30
+  unit: percent of energy, must be below
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21, TUL (PE ratio)
+    page: 99
+    pdf_page: 114
+- key: protein_tul_percent_energy
+  value: 40
+  unit: percent of energy, must be below
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.21, TUL (PE ratio)
+    page: 99
+    pdf_page: 114
+  note: 'Table 5.21 footnote c: not available; set at the non-pregnant, non-lactating value.'
+- key: fibre_ai_per_1000_kcal
+  value: 15
+  unit: g/1000 kcal
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 7.4
+    page: 125
+    pdf_page: 140
+  resolution: RDA 2020 Table 7.4 is used because it is the requirements report. DGI page 18 says around
+    25 g/1000 kcal in pregnancy.
+- key: fibre_ai_per_1000_kcal
+  value: 15
+  unit: g/1000 kcal
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 7.4
+    page: 125
+    pdf_page: 140
+  resolution: RDA 2020 Table 7.4 is used. No conflicting lactation figure was found.
+- key: bmi_formula
+  value: weight_kg / (height_cm / 100)^2
+  unit: kg/m2
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 9, What is Body Mass Index?
+    page: 62
+    pdf_page: 79
+- key: bmi_cutoff_obesity
+  value: 27.5
+  unit: kg/m2
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 9, Obesity (Asian cut-offs)
+    page: 64
+    pdf_page: 81
+  note: Obese is above this value.
+- key: waist_cutoff
+  value: 90
+  unit: cm, risk above
+  applies_to:
+    sex: male
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 9, waist circumference
+    page: 64
+    pdf_page: 81
+- key: waist_cutoff
+  value: 80
+  unit: cm, risk above
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 9, waist circumference
+    page: 64
+    pdf_page: 81
+- key: pregnancy_minimum_age
+  value: 21
+  unit: years
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: DGI 2024
+    section: Guideline 2, pre-pregnancy nutrition
+    page: 14
+    pdf_page: 31
+- key: pregnancy_weight_gain_overweight_minimum
+  value: 5
+  unit: kg
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: DGI 2024
+    section: How much weight gain is recommended during pregnancy?
+    page: 14
+    pdf_page: 31
+  note: BMI 23 or more at conception. The page prints the range as '5g-9 kg'.
+- key: pregnancy_weight_gain_overweight_maximum
+  value: 9
+  unit: kg
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: DGI 2024
+    section: How much weight gain is recommended during pregnancy?
+    page: 14
+    pdf_page: 31
+  note: BMI 23 or more at conception. The page prints the range as '5g-9 kg'.
+- key: energy_extra_undernourished
+  value: 100
+  unit: kcal/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: DGI 2024
+    section: Figure 2.2 footnote
+    page: 16
+    pdf_page: 33
+  note: On top of the 350 kcal of trimesters 2 and 3. Not applied by the engine; shown as a warning.
+- key: protein_extra_unspecified_type
+  value: 13.6
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+    period: 0-6 months
+  source:
+    document: DGI 2024
+    section: Guideline 2, lactation
+    page: 15
+    pdf_page: 32
+  status: conflict
+  note: DGI does not say EAR or RDA. These equal the RDA 2020 EAR; the engine uses the RDA.
+- key: protein_extra_unspecified_type
+  value: 10.6
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+    period: 7-12 months
+  source:
+    document: DGI 2024
+    section: Guideline 2, lactation
+    page: 15
+    pdf_page: 32
+  status: conflict
+  note: DGI does not say EAR or RDA. These equal the RDA 2020 EAR; the engine uses the RDA.
+- key: protein_amdr_minimum
+  value: 5
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: protein_amdr_maximum
+  value: 15
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: carbohydrate_amdr_minimum
+  value: 45
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: carbohydrate_amdr_maximum
+  value: 65
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: protein_amdr_minimum
+  value: 5
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: protein_amdr_maximum
+  value: 15
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: carbohydrate_amdr_minimum
+  value: 45
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: carbohydrate_amdr_maximum
+  value: 65
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: protein_amdr_minimum
+  value: 5
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: protein_amdr_maximum
+  value: 15
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: carbohydrate_amdr_minimum
+  value: 45
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: carbohydrate_amdr_maximum
+  value: 65
+  unit: percent of energy
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: lactating
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Acceptable Macronutrient Distribution Range
+    page: 27
+    pdf_page: 42
+- key: protein_dgi_minimum
+  value: 10
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 1, What are food groups?
+    page: 5
+    pdf_page: 22
+- key: protein_dgi_maximum
+  value: 15
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 1, What are food groups?
+    page: 5
+    pdf_page: 22
+- key: carbohydrate_dgi_minimum
+  value: 50
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 1, What are food groups?
+    page: 5
+    pdf_page: 22
+- key: carbohydrate_dgi_maximum
+  value: 55
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 1, What are food groups?
+    page: 5
+    pdf_page: 22
+- key: protein_extra_rda
+  value: 0.4
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    period: 1st trimester
+    gestational_weight_gain_kg: 8
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.3
+    page: 77
+    pdf_page: 92
+- key: protein_extra_rda
+  value: 7.6
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    period: 2nd trimester
+    gestational_weight_gain_kg: 8
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.3
+    page: 77
+    pdf_page: 92
+- key: protein_extra_rda
+  value: 17.6
+  unit: g/day
+  applies_to:
+    sex: female
+    age_band: adult
+    physiological_state: pregnant
+    period: 3rd trimester
+    gestational_weight_gain_kg: 8
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Table 5.3
+    page: 77
+    pdf_page: 92
+- key: carbohydrate_minimum_g_low
+  value: 100
+  unit: g/day
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Note under the AMDR table
+    page: 27
+    pdf_page: 42
+  note: 'Stated for adults: ''for good health ... minimum of 100 to 130g of carbohydrates and atleast
+    20g fats''.'
+- key: carbohydrate_minimum_g_high
+  value: 130
+  unit: g/day
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Note under the AMDR table
+    page: 27
+    pdf_page: 42
+  note: 'Stated for adults: ''for good health ... minimum of 100 to 130g of carbohydrates and atleast
+    20g fats''.'
+- key: fat_minimum_g
+  value: 20
+  unit: g/day
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: ICMR-NIN RDA 2020
+    section: Note under the AMDR table
+    page: 27
+    pdf_page: 42
+  note: 'Stated for adults: ''for good health ... minimum of 100 to 130g of carbohydrates and atleast
+    20g fats''. From food sources.'
+- key: fat_dgi_minimum
+  value: 20
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 1, What are food groups?
+    page: 5
+    pdf_page: 22
+- key: fat_dgi_maximum
+  value: 30
+  unit: percent of energy
+  applies_to:
+    sex: any
+    age_band: adult
+    physiological_state: none
+  source:
+    document: DGI 2024
+    section: Guideline 1, What are food groups?
+    page: 5
+    pdf_page: 22
+external_references:
+- key: ckd_protein_per_kg
+  group: CKD stage 3-5, not on dialysis, without diabetes
+  value:
+    minimum: 0.55
+    maximum: 0.6
+  unit: g/kg body weight/day
+  source:
+    document: KDOQI 2020
+    section: Statement 3.0.1
+    page: S43
+    pdf_page: 43
+  note: Information only. For metabolically stable adults under clinical care. The same statement also
+    allows 0.28-0.43 g/kg with keto acid or amino acid analogues under supervision.
+- key: ckd_protein_per_kg
+  group: CKD stage 3-5, not on dialysis, with diabetes
+  value:
+    minimum: 0.6
+    maximum: 0.8
+  unit: g/kg body weight/day
+  source:
+    document: KDOQI 2020
+    section: Statement 3.0.2
+    page: S43
+    pdf_page: 43
+  note: Information only. For metabolically stable adults under clinical care.
+- key: ckd_protein_per_kg
+  group: CKD stage 5D, on dialysis, without diabetes
+  value:
+    minimum: 1.0
+    maximum: 1.2
+  unit: g/kg body weight/day
+  source:
+    document: KDOQI 2020
+    section: Statement 3.0.3
+    page: S43
+    pdf_page: 43
+  note: Information only. For metabolically stable adults under clinical care.
+- key: ckd_protein_per_kg
+  group: CKD stage 5D, on dialysis, with diabetes
+  value:
+    minimum: 1.0
+    maximum: 1.2
+  unit: g/kg body weight/day
+  source:
+    document: KDOQI 2020
+    section: Statement 3.0.4
+    page: S43
+    pdf_page: 43
+  note: Information only. For metabolically stable adults under clinical care.
+project_defaults:
+- key: energy_deficit_max_kcal
+  value: 500
+  unit: kcal/day
+  source: project default
+  note: Weight-loss deficit cap; the smaller of this and the percent cap applies.
+  reason: 'Owner''s rule: caps weight loss at a moderate daily deficit.'
+- key: energy_deficit_max_percent
+  value: 20
+  unit: percent of energy
+  source: project default
+  note: Weight-loss deficit cap.
+  reason: 'Owner''s rule: keeps the deficit proportionate for small people.'
+- key: energy_floor
+  value: 1500
+  unit: kcal/day
+  source: project default
+  note: Lowest energy target for men.
+  sex: male
+  reason: 'Owner''s rule: no target goes below this level.'
+- key: energy_floor
+  value: 1200
+  unit: kcal/day
+  source: project default
+  note: Lowest energy target for women.
+  sex: female
+  reason: 'Owner''s rule: no target goes below this level.'
+- key: energy_surplus_gain_kcal
+  value: 300
+  unit: kcal/day
+  source: project default
+  note: Weight-gain surplus.
+  reason: 'Owner accepted: a modest surplus for a weight-gain goal.'
+- key: vegetarian_protein_floor_per_kg
+  value: 1.0
+  unit: g/kg/day
+  source: project default
+  note: Replaces the 0.83 g/kg RDA for the diets in vegetarian_floor_diet_types.
+  reason: 'Owner''s rule: allows for lower protein quality in these diets.'
+- key: pregnancy_weight_gain_basis_kg
+  value: 10
+  unit: kg
+  source: project default
+  note: Which gestational-weight-gain column of the pregnancy tables is used.
+  reason: 'Owner accepted 10 kg: protein is tabulated for 8, 10 and 12 kg; trimester 2-3 energy is one
+    figure for 10-12 kg; pregnancy iron assumes 12 kg.'
+- key: vegetarian_floor_diet_types
+  value:
+  - vegetarian
+  - vegan
+  - jain
+  - eggetarian
+  unit: diet types
+  source: project default
+  reason: 'Owner accepted: these diets rely mainly on plant and dairy or egg protein.'
+  enforced_in: nutrition/macros.py reads this list
+- key: no_goal_adjustment_in_pregnancy_or_lactation
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner accepted (no deficit): weight change at this stage needs medical supervision. The gain
+    surplus is also withheld.'
+  enforced_in: nutrition/energy.py
+- key: no_deficit_when_underweight
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner accepted: no weight-loss deficit when BMI is below 18.5.'
+  enforced_in: nutrition/energy.py
+- key: pregnancy_uses_pre_pregnancy_weight
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner accepted: weight_kg means pre-pregnancy weight when pregnant.'
+  enforced_in: models/profile.py field description
+- key: ckd_with_diabetes_shows_diabetes_ranges_only
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner accepted: only the KDOQI diabetes ranges apply when both are listed.'
+  enforced_in: nutrition/engine.py
+- key: fat_target_is_dgi_maximum
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner''s rule: fat aims at 30 percent of energy and carbohydrate takes the remainder.'
+  enforced_in: nutrition/macros.py
+- key: fat_lowered_to_keep_carbohydrate_at_dgi_minimum
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner''s rule: if carbohydrate would fall below 50 percent, fat is lowered toward 20 percent.'
+  enforced_in: nutrition/macros.py
+- key: macro_warning_only_outside_rda_amdr
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner''s rule: warn only when carbohydrate is outside 45-65 percent; DGI 50-55 is shown as
+    an aim.'
+  enforced_in: nutrition/macros.py
+- key: carbohydrate_floor_warns_below_upper_figure
+  value: true
+  unit: rule
+  source: project default
+  reason: The source gives 100-130 g; warning below 130 g is the cautious reading. Values are not raised.
+  enforced_in: nutrition/macros.py
+- key: fibre_scaled_to_energy
+  value: true
+  unit: rule
+  source: project default
+  reason: Fibre uses the g per 1000 kcal figure so it follows the energy target.
+  enforced_in: nutrition/macros.py
+- key: ckd_withholds_targets_and_plan
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner''s rule: with CKD only energy and BMI are given and no plan is generated.'
+  enforced_in: nutrition/engine.py
+- key: ckd_blocks_goal_adjustment
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner''s rule: no weight-loss deficit or gain surplus with kidney disease.'
+  enforced_in: nutrition/energy.py
+- key: ckd_in_pregnancy_or_lactation_shows_no_ranges
+  value: true
+  unit: rule
+  source: project default
+  reason: 'Owner''s rule: kidney disease at this stage needs specialist care.'
+  enforced_in: nutrition/engine.py
+- key: bmi_exactly_23_is_overweight
+  value: true
+  unit: rule
+  source: project default
+  reason: DGI says both 'over 23' and 23-27.5; counting 23.0 as overweight is the cautious reading.
+  enforced_in: nutrition/body.py
+- key: bmi_decimals
+  value: 1
+  unit: decimal places
+  source: project default
+  reason: BMI is rounded once so the shown value, category and rules always agree.
+  enforced_in: nutrition/body.py reads this
+- key: minimum_age
+  value: 18
+  unit: years
+  source: project default
+  reason: 'Owner''s scope: adults only for now.'
+  enforced_in: nutrition/energy.py reads this; models/profile.py validates it
+- key: maximum_age
+  value: 59
+  unit: years
+  source: project default
+  reason: 'Owner''s scope: adults only for now.'
+  enforced_in: nutrition/energy.py reads this; models/profile.py validates it
+- key: bmr_older_band_from_age
+  value: 30
+  unit: years
+  source: project default
+  reason: 'Owner''s rule: under 30 uses the 18-29 equation; 30 uses 30-59.'
+  enforced_in: nutrition/energy.py reads this
+- key: lactation_early_period_last_month
+  value: 6
+  unit: months
+  source: project default
+  reason: Month 6 is counted in the 0-6 month period.
+  enforced_in: nutrition/life_stage.py reads this
+- key: adolescent_table_warning_age
+  value: 18
+  unit: years
+  source: project default
+  reason: ICMR nutrient tables class 16-18 as adolescents, so 18-year-olds are warned.
+  enforced_in: nutrition/warnings.py reads this
+- key: adjusted_body_weight_bmi
+  value: 22.9
+  unit: kg/m2
+  source: project default
+  reason: 'Owner''s rule: above the obesity cut-off, protein per kg uses the weight at this BMI so it
+    does not rise with excess body weight.'
+  enforced_in: nutrition/macros.py reads this
+- key: dietitian_warning_bmi
+  value: 35
+  unit: kg/m2
+  source: project default
+  reason: 'Owner''s rule: from this BMI a dietitian is recommended.'
+  enforced_in: nutrition/warnings.py reads this
+- key: protein_quality_warning_diet_types
+  value:
+  - vegetarian
+  - vegan
+  - jain
+  unit: diet types
+  source: project default
+  reason: 'Owner''s rule: pregnancy and lactation additions assume good-quality protein.'
+  enforced_in: nutrition/warnings.py reads this
+- key: input_range_height_cm
+  value:
+    minimum: 120
+    maximum: 230
+  unit: cm
+  source: project default
+  reason: Rejects implausible or unsupported input.
+  enforced_in: models/profile.py
+- key: input_range_weight_kg
+  value:
+    minimum: 30
+    maximum: 250
+  unit: kg
+  source: project default
+  reason: Rejects implausible or unsupported input.
+  enforced_in: models/profile.py
+- key: input_range_waist_cm
+  value:
+    minimum: 40
+    maximum: 200
+  unit: cm
+  source: project default
+  reason: Rejects implausible or unsupported input.
+  enforced_in: models/profile.py
+- key: input_range_pregnancy_trimester
+  value:
+    minimum: 1
+    maximum: 3
+  unit: trimester
+  source: project default
+  reason: Rejects implausible or unsupported input.
+  enforced_in: models/profile.py
+- key: input_range_lactation_months
+  value:
+    minimum: 0
+    maximum: 12
+  unit: months
+  source: project default
+  reason: Rejects implausible or unsupported input.
+  enforced_in: models/profile.py
