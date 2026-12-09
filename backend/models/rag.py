@@ -15,8 +15,12 @@ class Chunk(BaseModel):
     printed_page: str | None  # the number printed on the first page, when one was found
     heading: str | None
     other_pdf_pages: tuple[int, ...] = ()  # where the same table is repeated in the document
-    kind: Literal["text", "table", "row"]  # a "row" is one table row written as a sentence
+    kind: Literal["text", "table", "row", "verified_fact"]
+    # a "row" is one table row written as a sentence; a "verified_fact" is one checked entry of
+    # icmr_constants.yaml written as a sentence
     text: str
+    constant_key: str | None = None  # for a verified fact: the key in icmr_constants.yaml
+    constant_index: int | None = None  # ... and the entry's position in that file's list
     table_id: int | None = None  # for a row: the id of the whole-table chunk it came from
     searchable: bool = True  # False for a whole table that is shown with its rows, not searched
     ocr: bool = False  # text came from OCR, not from the PDF
@@ -37,7 +41,8 @@ class SearchHit(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     text: str
-    kind: Literal["text", "table", "row"]
+    kind: Literal["text", "table", "row", "verified_fact"]
+    constant_key: str | None = None
     table_text: str | None = None  # for a row: the whole table it belongs to, for display
     citation: Citation
     score: float  # cross-encoder score: higher is better, only comparable within one search

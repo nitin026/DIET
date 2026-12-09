@@ -5,7 +5,8 @@
 #            the answer is. A search counts as a hit when one of its top 5 results is from `doc`
 #            and its page range covers one of these pages.
 # split      tune (30: the only ones used to choose settings) or holdout (10: reported, never tuned on)
-# evidence   a phrase that is on that page. `tests/unit/test_rag_eval.py` checks it against the PDF,
+# evidence   a phrase that is on that page; when there are several pages, a map of page: phrase
+#            and every page must have its own phrase. `tests/unit/test_rag_eval.py` checks it against the PDF,
 #            so a wrong page number is caught. It is not what the search sees.
 #
 # Run: uv run python -m evals   (recall@5, target 0.85)
@@ -81,8 +82,10 @@ questions:
   split: tune
   question: What is the estimated average requirement of calcium for Indian adults?
   doc: ICMR-NIN RDA 2020
-  pdf_pages: [168]
-  evidence: Table 8.1.7
+  pdf_pages: [168, 162]
+  evidence:
+    168: "Table 8.1.7"
+    162: "an EAR of 800 mg for the adult population"
 - id: rda-reference-weight
   split: tune
   question: What reference body weight is used for the Indian reference man and woman?
@@ -184,8 +187,10 @@ questions:
   split: tune
   question: How many grams of vegetables should be eaten each day?
   doc: DGI 2024
-  pdf_pages: [67]
-  evidence: 400g
+  pdf_pages: [67, 66]
+  evidence:
+    67: "400g"
+    66: "at least 400g of vegetables"
 - id: dgi-physical-activity
   split: tune
   question: How many minutes of brisk walking per day help adults stay healthy?

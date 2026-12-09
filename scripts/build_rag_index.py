@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from backend.rag.facts import add_facts
 from backend.rag.index import (
     CACHE_DIR,
     INDEX_DIR,
@@ -33,6 +34,8 @@ def main() -> int:
 
     started = time.time()
     chunks, report = ingest_all(DOCS_DIR, None if args.no_ocr else make_ocr())
+    chunks = add_facts(chunks)  # sentences from icmr_constants.yaml, rebuilt every time
+    print(f"verified facts: {sum(c.kind == 'verified_fact' for c in chunks)}")
     for name, numbers in report.items():
         print(f"{name}: {numbers}")
     models = rag_models()

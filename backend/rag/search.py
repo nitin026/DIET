@@ -25,6 +25,7 @@ from backend.rag.index import (
 CANDIDATES = 10  # taken from each of the two searches
 RRF_K = 60  # the usual constant from the reciprocal rank fusion paper
 RESULTS = 5
+_FACT_OR_ROW = ("verified_fact", "row")
 
 
 def reciprocal_rank_fusion(
@@ -69,6 +70,7 @@ class Searcher:
         ids = [chunk_id for chunk_id, _ in merged]
         scores = self._reranker.score(query, [rerank_text(index.searchable[i]) for i in ids])
         ranked = sorted(zip(ids, scores, strict=True), key=lambda pair: (-pair[1], pair[0]))
+        ranked = self._facts_before_rows(ranked)
         whole_tables = self._whole_tables
         hits = []
         for chunk_id, score in ranked[:top]:
@@ -77,6 +79,7 @@ class Searcher:
                 SearchHit(
                     text=chunk.text,
                     kind=chunk.kind,
+                    constant_key=chunk.constant_key,
                     table_text=whole_tables.get(chunk.table_id)
                     if chunk.table_id is not None
                     else None,
@@ -87,6 +90,21 @@ class Searcher:
                 )
             )
         return hits
+
+    def _facts_before_rows(self, ranked: list[tuple[int, float]]) -> list[tuple[int, float]]:
+        """A verified fact is never ranked below a raw table row.
+
+        The places held by facts and rows are filled facts first, each group in its own score
+        order; other chunks stay where they are."""
+        kinds = self._index.searchable
+        slots = [i for i, (cid, _) in enumerate(ranked) if kinds[cid].kind in _FACT_OR_ROW]
+        ordered = sorted(
+            (ranked[i] for i in slots), key=lambda p: kinds[p[0]].kind != "verified_fact"
+        )  # stable: keeps the score order inside each group
+        result = list(ranked)
+        for slot, item in zip(slots, ordered, strict=True):
+            result[slot] = item
+        return result
 
     def _dense(self, query: str) -> list[int]:
         vector = self._embedder.embed_query(query)

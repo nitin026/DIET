@@ -1,0 +1,77 @@
+# How each constant in icmr_constants.yaml is named in its verified-fact sentence
+# (backend/rag/facts.py). The nutrient families (iron_ear, iron_rda, iron_tul ...) are named in
+# code from `nutrients` and `measures`; every other key needs a line under `labels`.
+# A key with no name here stops the index build, so a new constant cannot be left out unnoticed.
+nutrients:
+  iron: iron
+  calcium: calcium
+  zinc: zinc
+  folate: folate
+  magnesium: magnesium
+  vitamin_a: vitamin A
+  vitamin_b12: vitamin B12
+  vitamin_c: vitamin C
+  vitamin_d: vitamin D
+  fibre: dietary fibre
+  protein: protein
+measures:
+  ear: the estimated average requirement (EAR) of {n}
+  rda: the recommended dietary allowance (RDA) of {n}
+  tul: the tolerable upper limit (TUL) of {n}
+  ai: the adequate intake (AI) of {n}
+  extra_ear: the additional estimated average requirement (EAR) of {n}
+  extra_rda: the additional recommended dietary allowance (RDA) of {n}
+labels:
+  bmr_equation: the basal metabolic rate (BMR) equation
+  bmr_reduction: the reduction applied to the calculated basal metabolic rate (BMR)
+  pal: the physical activity level (PAL), as a multiple of BMR,
+  reference_body_weight: the reference body weight
+  protein_ear_per_kg: the estimated average requirement (EAR) of protein per kg body weight
+  protein_rda_per_kg: the recommended dietary allowance (RDA) of protein per kg body weight
+  protein_requirement_low_quality_cereal_diet_per_kg: the protein requirement per kg body weight
+  energy_extra: the additional energy requirement
+  energy_extra_undernourished: the extra energy recommended for an undernourished pregnant woman
+  total_fat_minimum: the minimum total fat intake
+  total_fat_maximum: the maximum total fat intake
+  energy_share_cereals_millets: the share of energy from cereals and millets in My Plate for the Day
+  energy_share_pulses: the share of energy from pulses in My Plate for the Day
+  energy_share_milk_curd: the share of energy from milk and curd in My Plate for the Day
+  energy_share_vegetables_glv: the share of energy from vegetables and green leafy vegetables in My Plate for the Day
+  energy_share_fruits: the share of energy from fruits in My Plate for the Day
+  energy_share_nuts_seeds: the share of energy from nuts and seeds in My Plate for the Day
+  energy_share_fats_oils: the share of energy from fats and oils in My Plate for the Day
+  energy_share_text_cereals_maximum: the maximum share of energy that should come from cereals
+  energy_share_text_pulses_eggs_flesh: the share of energy that should come from pulses, eggs and flesh foods
+  energy_share_text_nuts_oilseeds_milk: the share of energy that should come from nuts, oilseeds and milk
+  fibre_ai_per_1000_kcal: the adequate intake (AI) of dietary fibre per 1000 kcal of energy
+  energy_per_gram_protein: the energy provided by 1 g of protein
+  energy_per_gram_carbohydrate: the energy provided by 1 g of carbohydrate
+  energy_per_gram_fat: the energy provided by 1 g of fat
+  bmi_formula: the formula for body mass index (BMI)
+  bmi_cutoff_underweight: the BMI below which a person is underweight
+  bmi_cutoff_overweight: the BMI above which a person is overweight (Asian cut-off)
+  bmi_cutoff_obesity: the BMI above which a person is obese (Asian cut-off)
+  waist_cutoff: the waist circumference above which health risk rises
+  pregnancy_minimum_age: the minimum age recommended before a woman becomes pregnant
+  pregnancy_weight_gain_overweight_minimum: the minimum recommended weight gain in pregnancy
+  pregnancy_weight_gain_overweight_maximum: the maximum recommended weight gain in pregnancy
+  protein_tul_percent_energy: the tolerable upper limit (TUL) of protein as a share of energy
+  protein_amdr_minimum: the acceptable macronutrient distribution range (AMDR) minimum for protein
+  protein_amdr_maximum: the acceptable macronutrient distribution range (AMDR) maximum for protein
+  carbohydrate_amdr_minimum: the acceptable macronutrient distribution range (AMDR) minimum for carbohydrate
+  carbohydrate_amdr_maximum: the acceptable macronutrient distribution range (AMDR) maximum for carbohydrate
+  total_fat_amdr_minimum: the acceptable macronutrient distribution range (AMDR) minimum for total fat
+  total_fat_amdr_maximum: the acceptable macronutrient distribution range (AMDR) maximum for total fat
+  protein_dgi_minimum: the minimum share of energy that should come from protein
+  protein_dgi_maximum: the maximum share of energy that should come from protein
+  carbohydrate_dgi_minimum: the minimum share of energy that should come from carbohydrate
+  carbohydrate_dgi_maximum: the maximum share of energy that should come from carbohydrate
+  fat_dgi_minimum: the minimum share of energy that should come from fat
+  fat_dgi_maximum: the maximum share of energy that should come from fat
+  carbohydrate_minimum_g_low: the lower minimum carbohydrate intake
+  carbohydrate_minimum_g_high: the upper minimum carbohydrate intake
+  fat_minimum_g: the minimum fat intake
+  sodium_recommended: the recommended sodium intake
+  salt_maximum: the maximum salt intake
+  sodium_hypertension_specific: the sodium limit for people with high blood pressure
+  added_sugar_maximum_percent_energy: the maximum added sugar intake

@@ -19,6 +19,7 @@ from numpy.typing import NDArray
 from rank_bm25 import BM25Okapi
 
 from backend.models.rag import Chunk
+from backend.rag.facts import CONSTANTS_PATH, constants_hash
 from backend.settings import MODELS_CONFIG_PATH, REPO_ROOT
 
 INDEX_DIR = REPO_ROOT / "data" / "index"
@@ -154,8 +155,8 @@ def table_labels(text: str) -> str:
 
 def embed_text(chunk: Chunk) -> str:
     """What the embedder reads. A prose chunk starts with where it comes from: "doc > heading"."""
-    if chunk.kind == "row":
-        return chunk.text  # a row sentence already names the document and the table
+    if chunk.kind in ("row", "verified_fact"):
+        return chunk.text  # a sentence that already names the document and the table
     if chunk.kind == "table":
         body = table_labels(chunk.text)[:EMBED_TABLE_CHARS]
         return f"{chunk.heading}\n{body}" if chunk.heading else body
@@ -164,13 +165,13 @@ def embed_text(chunk: Chunk) -> str:
 
 
 def bm25_text(chunk: Chunk) -> str:
-    if chunk.kind == "row":
+    if chunk.kind in ("row", "verified_fact"):
         return chunk.text
     return f"{chunk.heading or ''} {chunk.text}"
 
 
 def rerank_text(chunk: Chunk) -> str:
-    if chunk.kind == "row":
+    if chunk.kind in ("row", "verified_fact"):
         return chunk.text
     body = table_labels(chunk.text) if chunk.kind == "table" else chunk.text
     return f"{chunk.heading}\n{body}" if chunk.heading else body
@@ -221,6 +222,7 @@ def build_index(
     docs_dir: Path,
     out_dir: Path = INDEX_DIR,
     cache_dir: Path | None = None,
+    constants_path: Path = CONSTANTS_PATH,
 ) -> dict[str, Any]:
     if not chunks:
         raise RagIndexError("no chunks to index")
@@ -237,6 +239,7 @@ def build_index(
         "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "chunks": len(chunks),
         "searchable": len(searchable),
+        "constants_sha256": constants_hash(constants_path),
         "dimension": int(vectors.shape[1]),
         "models": models,
         "sources": _sources(docs_dir),
@@ -254,7 +257,11 @@ class LoadedIndex:
     meta: dict[str, Any]
 
 
-def load_index(out_dir: Path = INDEX_DIR, models: dict[str, str] | None = None) -> LoadedIndex:
+def load_index(
+    out_dir: Path = INDEX_DIR,
+    models: dict[str, str] | None = None,
+    constants_path: Path = CONSTANTS_PATH,
+) -> LoadedIndex:
     try:
         meta = json.loads((out_dir / "meta.json").read_text(encoding="utf-8"))
         with (out_dir / "chunks.jsonl").open(encoding="utf-8") as handle:
@@ -266,6 +273,11 @@ def load_index(out_dir: Path = INDEX_DIR, models: dict[str, str] | None = None) 
         ) from error
     if models is not None and meta["models"] != models:
         raise RagIndexError("The index was built with other models. Rebuild it.")
+    if meta.get("constants_sha256") != constants_hash(constants_path):
+        raise RagIndexError(
+            "icmr_constants.yaml changed after the index was built, so its verified facts are "
+            "out of date. Rebuild with: make index"
+        )
     searchable = [c for c in chunks if c.searchable]
     if index.ntotal != len(searchable) or meta["chunks"] != len(chunks):
         raise RagIndexError("The index files do not match each other. Rebuild it.")

@@ -27,7 +27,7 @@ class Question:
     question: str
     doc: str
     pdf_pages: tuple[int, ...]
-    evidence: str
+    evidence: str | dict[int, str]  # one phrase for any listed page, or a phrase for each page
     split: str = "tune"
 
 
@@ -58,7 +58,9 @@ def load_questions(path: Path = QUESTIONS_PATH) -> list[Question]:
             q["question"],
             q["doc"],
             tuple(q["pdf_pages"]),
-            str(q["evidence"]),
+            {int(k): str(v) for k, v in q["evidence"].items()}
+            if isinstance(q["evidence"], dict)
+            else str(q["evidence"]),
             q.get("split", "tune"),
         )
         for q in data["questions"]
@@ -107,12 +109,22 @@ def evidence_problems(questions: list[Question], docs_dir: Path = DOCS_DIR) -> l
             problems.append(f"{q.id}: unknown doc {q.doc!r}")
             continue
         reader = readers.setdefault(q.doc, pypdf.PdfReader(docs_dir / files[q.doc]))
-        pages = [
-            _squash(reader.pages[p - 1].extract_text() or "")
+        for page in q.pdf_pages:
+            if not 1 <= page <= len(reader.pages):
+                problems.append(f"{q.id}: page {page} is not in {q.doc}")
+        text = {
+            p: _squash(reader.pages[p - 1].extract_text() or "")
             for p in q.pdf_pages
             if 1 <= p <= len(reader.pages)
-        ]
-        if not any(_squash(q.evidence) in page for page in pages):
+        }
+        if isinstance(q.evidence, dict):
+            for page in q.pdf_pages:
+                phrase = q.evidence.get(page)
+                if phrase is None:
+                    problems.append(f"{q.id}: no evidence phrase for page {page}")
+                elif _squash(phrase) not in text.get(page, ""):
+                    problems.append(f"{q.id}: {phrase!r} is not on {q.doc} page {page}")
+        elif not any(_squash(q.evidence) in page_text for page_text in text.values()):
             problems.append(f"{q.id}: {q.evidence!r} is not on {q.doc} page(s) {list(q.pdf_pages)}")
     return problems
 
