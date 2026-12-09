@@ -5,11 +5,22 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
+from fastapi.staticfiles import StaticFiles
 
-from backend.routers import health, targets
+from backend.routers import config, health, plan, targets
 from backend.routers.errors import invalid_request
 from backend.services.model_check import verify_models
-from backend.settings import MODELS_CONFIG_PATH, get_settings
+from backend.settings import MODELS_CONFIG_PATH, REPO_ROOT, get_settings
+
+
+class UnsafeConfigError(RuntimeError):
+    """A combination of settings the app must not run with."""
+
+
+def check_auth_setting() -> None:
+    settings = get_settings()
+    if settings.app_env == "production" and not settings.auth_enabled:
+        raise UnsafeConfigError("APP_ENV=production requires AUTH_ENABLED=true.")
 
 
 def check_configured_models() -> None:
@@ -21,13 +32,18 @@ def create_app(startup_check: Callable[[], None] = check_configured_models) -> F
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        check_auth_setting()  # not replaceable, unlike startup_check
         startup_check()
         yield
 
     app = FastAPI(title="AI Dietitian (informational, not medical advice)", lifespan=lifespan)
     app.include_router(health.router)
     app.include_router(targets.router)
+    app.include_router(config.router)
+    app.include_router(plan.router)
     app.add_exception_handler(RequestValidationError, invalid_request)
+    # Mounted last, so it never hides an API route.
+    app.mount("/", StaticFiles(directory=REPO_ROOT / "frontend", html=True))
     return app
 
 

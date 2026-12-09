@@ -4,10 +4,14 @@ version = "0.1.0"
 description = "Informational AI dietitian for Indian users. Not medical advice."
 requires-python = ">=3.11"
 dependencies = [
+    "faiss-cpu>=1.16.1",
     "fastapi",
     "httpx",
     "pydantic-settings",
     "pyyaml",
+    "rank-bm25>=0.2.2",
+    "scipy>=1.17.1",
+    "sentence-transformers>=6.3.0",
     "uvicorn[standard]",
 ]
 
@@ -21,7 +25,9 @@ dev = [
     "pypdfium2>=5.15.2",
     "pytest",
     "pytest-cov",
+    "rapidocr-onnxruntime>=1.4.4",
     "ruff",
+    "scipy-stubs>=1.17.1.5",
     "types-PyYAML",
 ]
 
@@ -41,10 +47,15 @@ python_version = "3.11"
 plugins = ["pydantic.mypy"]
 # `make lint` also runs `mypy --strict backend/services`.
 
+[[tool.mypy.overrides]]
+module = ["faiss", "rank_bm25", "sentence_transformers", "rapidocr_onnxruntime", "pypdfium2"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "--strict-markers"
+addopts = "--strict-markers -m 'not slow'"
+markers = ["slow: calls the real Groq API; run with `pytest -m slow`"]
 
 [tool.coverage.run]
 source = ["backend"]

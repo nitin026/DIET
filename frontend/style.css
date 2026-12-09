@@ -1,0 +1,12 @@
+body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 0; padding: 1rem; }
+main { max-width: 40rem; margin: 0 auto; }
+[hidden] { display: none !important; }
+label { display: block; margin: 0.5rem 0; }
+input:not([type="checkbox"]), select { display: block; width: 100%; box-sizing: border-box; padding: 0.4rem; }
+button { margin-top: 1rem; padding: 0.6rem 1.2rem; }
+details { border-bottom: 1px solid #ccc; padding: 0.4rem 0; }
+summary { cursor: pointer; }
+dt { font-weight: 600; }
+dd { margin: 0 0 0.4rem 1rem; overflow-wrap: anywhere; }
+.warning { border-left: 4px solid #b45309; background: #fef3c7; color: #1f2937; padding: 0.5rem 0.75rem; }
+.disclaimer { margin-top: 1.5rem; font-size: 0.9rem; }

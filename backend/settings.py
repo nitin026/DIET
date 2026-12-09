@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,6 +18,10 @@ class Settings(BaseSettings):
         env_ignore_empty=True,
         extra="ignore",
     )
+
+    # Any other spelling is rejected, so a typo cannot pass as development.
+    app_env: Literal["development", "production"] = "development"
+    auth_enabled: bool = False  # production refuses to start while this is false
 
     # SecretStr keeps values out of logs and tracebacks.
     groq_api_key: SecretStr = SecretStr("")
