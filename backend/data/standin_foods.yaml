@@ -1,0 +1,26 @@
+# NOT IFCT VALUES. Stand-ins for ingredients IFCT 2017 does not cover, agreed by the owner.
+#
+# macros are ASSUMED compositions per 100 g. Energy is not listed: food_db.py computes it from
+# the IFCT energy factors in icmr_constants.yaml. A nutrient not listed here is unknown, never 0.
+# `copy_of` reuses an IFCT food's values.
+foods:
+- code: X_OIL
+  name: Cooking oil (type not specified)
+  assumption: 100 g fat per 100 g. IFCT Table 12 gives only fatty acid percentages.
+  macros: {protein_g: 0, fat_g: 100, carbohydrate_g: 0, fibre_g: 0}
+- code: X_GHEE
+  name: Ghee
+  assumption: 100 g fat per 100 g. IFCT Table 12 gives only fatty acid percentages.
+  macros: {protein_g: 0, fat_g: 100, carbohydrate_g: 0, fibre_g: 0}
+- code: X_SUGAR
+  name: Sugar, white
+  assumption: 100 g carbohydrate per 100 g. Not in IFCT.
+  macros: {protein_g: 0, fat_g: 0, carbohydrate_g: 100, fibre_g: 0}
+- code: X_SALT
+  name: Salt
+  assumption: No energy or macronutrients. Sodium is left unknown (no value in IFCT).
+  macros: {protein_g: 0, fat_g: 0, carbohydrate_g: 0, fibre_g: 0}
+- code: X_CURD
+  name: Curd (cow milk)
+  assumption: Uses IFCT L002, whole cow milk. Not in IFCT.
+  copy_of: L002

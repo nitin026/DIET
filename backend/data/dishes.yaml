@@ -1,0 +1,1067 @@
+# Recipes of IFCT ingredients: raw edible grams for ONE standard serving.
+# Serving sizes and recipes are authored for this project, not taken from a source:
+# have a dietitian or cook review them. No nutrient value is stored here.
+# Water is not listed. X_* codes are stand-ins (standin_foods.yaml), not IFCT foods.
+# veg/vegan/jain/egg/onion-garlic/allergens must match the ingredients or loading fails.
+# may_contain: allergens from common variations (hing, soy sauce, sesame tempering).
+# Dishes with X_OIL are also treated as possibly containing peanut, mustard, sesame, soy.
+dishes:
+- id: plain-boiled-rice
+  name: Plain boiled rice
+  category: boiled_rice
+  ingredients: {A015: 60}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: pan_india
+    meal_slot: [lunch, dinner]
+- id: boiled-brown-rice
+  name: Boiled brown rice
+  category: boiled_rice
+  ingredients: {A013: 60}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: pan_india
+    meal_slot: [lunch, dinner]
+- id: jeera-rice
+  name: Jeera rice
+  category: rice_dish
+  ingredients: {A015: 60, X_GHEE: 5, G025: 2, X_SALT: 1}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk]
+    region: north
+    meal_slot: [lunch, dinner]
+- id: vegetable-pulao
+  name: Vegetable pulao
+  category: rice_dish
+  ingredients: {A015: 55, D061: 20, F002: 20, D049: 20, G017: 20, X_OIL: 7, G025: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: north
+    meal_slot: [lunch, dinner]
+- id: lemon-rice
+  name: Lemon rice
+  category: rice_dish
+  ingredients: {A015: 55, E033: 10, H012: 10, G008: 2, G033: 0.5, X_OIL: 5, H013: 1, G010: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [peanut, mustard]
+    may_contain: [gluten]
+    region: south
+    meal_slot: [breakfast, lunch]
+- id: curd-rice
+  name: Curd rice
+  category: assembled
+  ingredients: {A015: 45, X_CURD: 100, H013: 1, G010: 1, G008: 2, X_OIL: 3, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk, mustard]
+    may_contain: [gluten]
+    region: south
+    meal_slot: [lunch, dinner]
+- id: tamarind-rice
+  name: Tamarind rice
+  category: rice_dish
+  ingredients: {A015: 55, E064: 15, H012: 10, B001: 5, G022: 2, I001: 3, X_OIL: 5, H013: 1, G010: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [peanut, mustard]
+    may_contain: [gluten]
+    region: south
+    meal_slot: [lunch]
+- id: chicken-biryani
+  name: Chicken biryani
+  category: rice_dish
+  ingredients: {A015: 70, N002: 100, X_CURD: 30, X_GHEE: 7, G016: 5, G009: 5, G020: 0.5, G017: 30, D076: 40, G014: 3, G011: 3, G033: 0.5, G022: 1, G024: 2, X_SALT: 1.5}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: [milk]
+    region: south
+    meal_slot: [lunch, dinner]
+- id: egg-fried-rice
+  name: Egg fried rice
+  category: rice_dish
+  ingredients: {A015: 60, M001: 50, F002: 15, D049: 15, G017: 20, X_OIL: 8, G031: 1, X_SALT: 1.5}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: true
+    contains_onion_garlic: true
+    allergens: [egg]
+    may_contain: [gluten, soy]
+    region: pan_india
+    meal_slot: [lunch, dinner]
+- id: moong-dal-khichdi
+  name: Moong dal khichdi
+  category: khichdi
+  ingredients: {A015: 40, B010: 25, X_GHEE: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk]
+    may_contain: [gluten]
+    region: pan_india
+    meal_slot: [lunch, dinner]
+- id: vegetable-dalia-khichdi
+  name: Vegetable dalia khichdi
+  category: khichdi
+  ingredients: {A021: 40, B010: 15, D061: 20, F002: 20, D076: 20, X_OIL: 5, G025: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [gluten]
+    region: north
+    meal_slot: [breakfast, dinner]
+- id: ven-pongal
+  name: Ven pongal
+  category: khichdi
+  ingredients: {A015: 40, B010: 20, X_GHEE: 7, H005: 5, G031: 1, G025: 1, G010: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk, tree_nuts]
+    may_contain: [gluten]
+    region: south
+    meal_slot: [breakfast]
+- id: chapati-2
+  name: Chapati (2)
+  category: roti
+  ingredients: {A019: 60, X_SALT: 0.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [gluten]
+    region: north
+    meal_slot: [lunch, dinner]
+- id: jowar-bhakri
+  name: Jowar bhakri
+  category: roti
+  ingredients: {A005: 60, X_SALT: 0.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: west
+    meal_slot: [lunch, dinner]
+- id: bajra-roti
+  name: Bajra roti
+  category: roti
+  ingredients: {A003: 60, X_GHEE: 3, X_SALT: 0.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk]
+    region: west
+    meal_slot: [lunch, dinner]
+- id: ragi-roti
+  name: Ragi roti
+  category: roti
+  ingredients: {A010: 60, G017: 20, G008: 2, X_OIL: 4, X_SALT: 1}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: south
+    meal_slot: [breakfast, dinner]
+- id: makki-roti
+  name: Makki roti
+  category: roti
+  ingredients: {A006: 60, X_GHEE: 5, X_SALT: 0.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk]
+    region: north
+    meal_slot: [lunch, dinner]
+- id: plain-paratha
+  name: Plain paratha
+  category: paratha
+  ingredients: {A019: 60, X_GHEE: 8, X_SALT: 0.8}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk, gluten]
+    region: north
+    meal_slot: [breakfast, lunch]
+- id: aloo-paratha
+  name: Aloo paratha
+  category: paratha
+  ingredients: {A019: 60, F006: 60, G008: 2, G009: 3, G025: 1, X_GHEE: 8, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk, gluten]
+    region: north
+    meal_slot: [breakfast]
+- id: methi-paratha
+  name: Methi paratha
+  category: paratha
+  ingredients: {A019: 60, C020: 40, G033: 0.5, X_OIL: 8, X_SALT: 1}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [gluten]
+    region: north
+    meal_slot: [breakfast, dinner]
+- id: paneer-paratha
+  name: Paneer paratha
+  category: paratha
+  ingredients: {A019: 60, L003: 40, G009: 3, G008: 2, X_GHEE: 8, X_SALT: 1.2}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk, gluten]
+    region: north
+    meal_slot: [breakfast]
+- id: poori-3
+  name: Poori (3)
+  category: fried_bread
+  ingredients: {A019: 60, X_OIL: 12, X_SALT: 0.8}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [gluten]
+    region: pan_india
+    meal_slot: [breakfast, lunch]
+- id: idli-3
+  name: Idli (3)
+  category: steamed_batter
+  ingredients: {A014: 50, B003: 20, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: south
+    meal_slot: [breakfast]
+- id: ragi-idli
+  name: Ragi idli
+  category: steamed_batter
+  ingredients: {A010: 35, A014: 15, B003: 18, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: south
+    meal_slot: [breakfast]
+- id: dhokla
+  name: Dhokla
+  category: steamed_batter
+  ingredients: {B001: 50, X_CURD: 30, X_OIL: 5, H013: 1, G008: 2, X_SUGAR: 4, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk, mustard]
+    may_contain: [gluten, sesame]
+    region: west
+    meal_slot: [breakfast, snack]
+- id: plain-dosa
+  name: Plain dosa
+  category: griddle_batter
+  ingredients: {A014: 50, B003: 15, G026: 1, X_OIL: 6, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: south
+    meal_slot: [breakfast, dinner]
+- id: uttapam
+  name: Uttapam
+  category: griddle_batter
+  ingredients: {A014: 50, B003: 15, G017: 25, D076: 25, G008: 2, X_OIL: 7, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: south
+    meal_slot: [breakfast, dinner]
+- id: pesarattu
+  name: Pesarattu
+  category: griddle_batter
+  ingredients: {B011: 60, A015: 8, G014: 3, G008: 2, X_OIL: 6, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: south
+    meal_slot: [breakfast]
+- id: besan-chilla
+  name: Besan chilla
+  category: griddle_batter
+  ingredients: {B001: 50, G017: 25, D076: 25, G009: 5, X_OIL: 6, X_SALT: 1.2}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: north
+    meal_slot: [breakfast, snack]
+- id: moong-dal-chilla
+  name: Moong dal chilla
+  category: griddle_batter
+  ingredients: {B010: 50, G014: 3, G008: 2, G009: 5, X_OIL: 6, X_SALT: 1.2}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: north
+    meal_slot: [breakfast, snack]
+- id: rava-upma
+  name: Rava upma
+  category: porridge_upma
+  ingredients: {A022: 50, G017: 20, D061: 15, B001: 4, G008: 2, X_OIL: 5, H013: 1, G010: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: [gluten, mustard]
+    region: south
+    meal_slot: [breakfast]
+- id: kanda-poha
+  name: Kanda poha
+  category: porridge_upma
+  ingredients: {A011: 50, G017: 30, H012: 10, G008: 2, E033: 5, G033: 0.5, X_OIL: 5, H013: 1, G010: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: [peanut, mustard]
+    may_contain: [gluten]
+    region: west
+    meal_slot: [breakfast]
+- id: vermicelli-upma
+  name: Vermicelli upma
+  category: porridge_upma
+  ingredients: {A024: 50, F002: 20, D049: 15, D061: 15, G008: 2, X_OIL: 5, H013: 1, G010: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [gluten, mustard]
+    region: south
+    meal_slot: [breakfast]
+- id: ragi-porridge-with-milk
+  name: Ragi porridge with milk
+  category: drink
+  ingredients: {A010: 30, L002: 100, I001: 10}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk]
+    region: south
+    meal_slot: [breakfast]
+- id: toor-dal-tadka
+  name: Toor dal tadka
+  category: dal
+  ingredients: {B021: 30, D076: 25, G011: 3, X_OIL: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    may_contain: [gluten]
+    region: pan_india
+    meal_slot: [lunch, dinner]
+- id: moong-dal
+  name: Moong dal
+  category: dal
+  ingredients: {B010: 30, D076: 20, G014: 2, X_OIL: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    may_contain: [gluten]
+    region: north
+    meal_slot: [lunch, dinner]
+- id: masoor-dal
+  name: Masoor dal
+  category: dal
+  ingredients: {B013: 30, G017: 20, D076: 20, X_OIL: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    may_contain: [gluten]
+    region: east
+    meal_slot: [lunch, dinner]
+- id: chana-dal-with-bottle-gourd
+  name: Chana dal with bottle gourd
+  category: dal
+  ingredients: {B001: 25, D007: 60, D076: 20, X_OIL: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    may_contain: [gluten]
+    region: north
+    meal_slot: [lunch, dinner]
+- id: dal-palak
+  name: Dal palak
+  category: dal
+  ingredients: {B021: 25, C033: 60, D076: 20, G011: 3, X_OIL: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    may_contain: [gluten]
+    region: north
+    meal_slot: [lunch, dinner]
+- id: sambar
+  name: Sambar
+  category: dal
+  ingredients: {B021: 25, D046: 30, D066: 30, D076: 25, E064: 5, G024: 3, G022: 1.5, G019: 0.3, G033: 0.5, X_OIL: 5, H013: 1, G010: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [gluten, mustard]
+    region: south
+    meal_slot: [breakfast, lunch, dinner]
+- id: rajma-masala
+  name: Rajma masala
+  category: pulse_curry
+  ingredients: {B020: 45, X_OIL: 7, G025: 1, G017: 30, D076: 40, G014: 3, G011: 3, G033: 0.5, G022: 1, G024: 2, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: north
+    meal_slot: [lunch, dinner]
+- id: chana-masala-brown-chickpeas
+  name: Chana masala (brown chickpeas)
+  category: pulse_curry
+  ingredients: {B002: 45, X_OIL: 7, G025: 1, G017: 30, D076: 40, G014: 3, G011: 3, G033: 0.5, G022: 1, G024: 2, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: north
+    meal_slot: [lunch, dinner]
+- id: lobia-curry
+  name: Lobia curry
+  category: pulse_curry
+  ingredients: {B005: 45, X_OIL: 7, G025: 1, G017: 30, D076: 40, G014: 3, G011: 3, G033: 0.5, G022: 1, G024: 2, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: north
+    meal_slot: [lunch, dinner]
+- id: whole-moong-curry
+  name: Whole moong curry
+  category: pulse_curry
+  ingredients: {B011: 45, D076: 30, G014: 3, X_OIL: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: west
+    meal_slot: [lunch, dinner]
+- id: dal-makhani
+  name: Dal makhani
+  category: pulse_curry
+  ingredients: {B004: 35, B020: 8, X_GHEE: 8, L002: 30, D076: 40, G014: 3, G011: 3, G022: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: [milk]
+    region: north
+    meal_slot: [lunch, dinner]
+- id: aloo-gobi
+  name: Aloo gobi
+  category: dry_sabzi
+  ingredients: {F006: 60, D036: 90, D076: 20, G014: 3, G024: 2, X_OIL: 8, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: north
+    meal_slot: [lunch, dinner]
+- id: bhindi-masala
+  name: Bhindi masala
+  category: dry_sabzi
+  ingredients: {D056: 120, G017: 30, G024: 2, X_OIL: 8, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: north
+    meal_slot: [lunch, dinner]
+- id: baingan-bharta
+  name: Baingan bharta
+  category: dry_sabzi
+  ingredients: {D031: 150, G017: 30, D076: 40, G011: 3, G008: 2, X_OIL: 8, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: north
+    meal_slot: [lunch, dinner]
+- id: cabbage-poriyal
+  name: Cabbage poriyal
+  category: dry_sabzi
+  ingredients: {C015: 130, H007: 10, B003: 3, G008: 2, X_OIL: 5, H013: 1, G010: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [mustard]
+    may_contain: [gluten]
+    region: south
+    meal_slot: [lunch, dinner]
+- id: beans-poriyal
+  name: Beans poriyal
+  category: dry_sabzi
+  ingredients: {D049: 130, H007: 10, B003: 3, G008: 2, X_OIL: 5, H013: 1, G010: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [mustard]
+    may_contain: [gluten]
+    region: south
+    meal_slot: [lunch, dinner]
+- id: carrot-peas-sabzi
+  name: Carrot peas sabzi
+  category: dry_sabzi
+  ingredients: {F002: 80, D061: 60, X_OIL: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: north
+    meal_slot: [lunch, dinner]
+- id: karela-sabzi
+  name: Karela sabzi
+  category: dry_sabzi
+  ingredients: {D004: 120, G017: 30, X_OIL: 8, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: north
+    meal_slot: [lunch, dinner]
+- id: beetroot-poriyal
+  name: Beetroot poriyal
+  category: dry_sabzi
+  ingredients: {F001: 130, H007: 10, X_OIL: 5, H013: 1, G010: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [mustard]
+    region: south
+    meal_slot: [lunch, dinner]
+- id: raw-banana-sabzi
+  name: Raw banana sabzi
+  category: dry_sabzi
+  ingredients: {D063: 120, X_OIL: 5, H013: 1, G010: 1, X_SALT: 1.5, G033: 0.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [mustard]
+    region: south
+    meal_slot: [lunch, dinner]
+- id: sweet-potato-chaat
+  name: Sweet potato chaat
+  category: assembled
+  ingredients: {F013: 150, E033: 10, G025: 1, X_SALT: 1}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    may_contain: [gluten]
+    region: north
+    meal_slot: [snack]
+- id: palak-paneer
+  name: Palak paneer
+  category: gravy_curry
+  ingredients: {C033: 120, L003: 60, G017: 25, D076: 25, G011: 3, X_OIL: 7, G025: 1, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: [milk]
+    region: north
+    meal_slot: [lunch, dinner]
+- id: matar-paneer
+  name: Matar paneer
+  category: gravy_curry
+  ingredients: {L003: 60, D061: 50, X_OIL: 7, G025: 1, G017: 30, D076: 40, G014: 3, G011: 3, G033: 0.5, G022: 1, G024: 2, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: [milk]
+    region: north
+    meal_slot: [lunch, dinner]
+- id: aloo-tamatar-curry
+  name: Aloo tamatar curry
+  category: gravy_curry
+  ingredients: {F006: 100, D076: 60, X_OIL: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    may_contain: [gluten]
+    region: north
+    meal_slot: [breakfast, lunch, dinner]
+- id: lauki-sabzi
+  name: Lauki sabzi
+  category: gravy_curry
+  ingredients: {D007: 150, D076: 30, X_OIL: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: north
+    meal_slot: [lunch, dinner]
+- id: turai-sabzi
+  name: Turai sabzi
+  category: gravy_curry
+  ingredients: {D068: 150, D076: 30, X_OIL: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    region: north
+    meal_slot: [lunch, dinner]
+- id: mushroom-curry
+  name: Mushroom curry
+  category: gravy_curry
+  ingredients: {J001: 120, X_OIL: 7, G017: 30, D076: 40, G014: 3, G011: 3, G033: 0.5, G022: 1, G024: 2, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: pan_india
+    meal_slot: [lunch, dinner]
+- id: sarson-ka-saag
+  name: Sarson ka saag
+  category: gravy_curry
+  ingredients: {C026: 150, C033: 40, A006: 8, G011: 4, G014: 3, G008: 2, X_GHEE: 8, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: [milk, mustard]
+    region: north
+    meal_slot: [lunch, dinner]
+- id: kadhi
+  name: Kadhi
+  category: gravy_curry
+  ingredients: {X_CURD: 100, B001: 12, G014: 2, G010: 1, G026: 0.5, X_OIL: 5, G025: 1, G033: 0.5, X_SALT: 1.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk]
+    may_contain: [gluten]
+    region: west
+    meal_slot: [lunch, dinner]
+- id: boiled-eggs-2
+  name: Boiled eggs (2)
+  category: egg
+  ingredients: {M001: 100, X_SALT: 0.5, G031: 0.5}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: true
+    contains_onion_garlic: false
+    allergens: [egg]
+    region: pan_india
+    meal_slot: [breakfast, snack]
+- id: masala-omelette
+  name: Masala omelette
+  category: egg
+  ingredients: {M001: 100, G017: 20, D076: 20, G008: 2, X_OIL: 6, X_SALT: 1}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: true
+    contains_onion_garlic: true
+    allergens: [egg]
+    region: pan_india
+    meal_slot: [breakfast, snack]
+- id: egg-curry
+  name: Egg curry
+  category: gravy_curry
+  ingredients: {M001: 100, X_OIL: 8, G017: 30, D076: 40, G014: 3, G011: 3, G033: 0.5, G022: 1, G024: 2, X_SALT: 1.5}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: true
+    contains_onion_garlic: true
+    allergens: [egg]
+    region: pan_india
+    meal_slot: [lunch, dinner]
+- id: chicken-curry
+  name: Chicken curry
+  category: meat_curry
+  ingredients: {N002: 150, X_OIL: 10, G017: 30, D076: 40, G014: 3, G011: 3, G033: 0.5, G022: 1, G024: 2, X_SALT: 1.5}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: pan_india
+    meal_slot: [lunch, dinner]
+- id: chicken-tikka
+  name: Chicken tikka
+  category: dry_meat
+  ingredients: {N003: 150, X_CURD: 30, G014: 4, G011: 4, G022: 2, E033: 8, X_OIL: 5, X_SALT: 1.5}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: [milk]
+    region: north
+    meal_slot: [snack, dinner]
+- id: mutton-curry
+  name: Mutton curry
+  category: meat_curry
+  ingredients: {O003: 120, X_CURD: 20, X_OIL: 12, G017: 30, D076: 40, G014: 3, G011: 3, G033: 0.5, G022: 1, G024: 2, X_SALT: 1.5}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: [milk]
+    region: north
+    meal_slot: [lunch, dinner]
+- id: rohu-fish-curry
+  name: Rohu fish curry
+  category: meat_curry
+  ingredients: {S006: 120, H013: 4, D076: 40, G008: 3, G033: 1, X_OIL: 10, X_SALT: 1.5}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [mustard, fish]
+    region: east
+    meal_slot: [lunch, dinner]
+- id: mackerel-fry
+  name: Mackerel fry
+  category: dry_meat
+  ingredients: {P034: 120, G022: 2, G033: 1, E033: 5, X_OIL: 10, X_SALT: 1.5}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [fish]
+    region: south
+    meal_slot: [lunch, dinner]
+- id: pomfret-fry
+  name: Pomfret fry
+  category: dry_meat
+  ingredients: {P057: 120, G022: 2, G033: 1, E033: 5, X_OIL: 10, X_SALT: 1.5}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [fish]
+    region: west
+    meal_slot: [lunch, dinner]
+- id: prawn-masala
+  name: Prawn masala
+  category: meat_curry
+  ingredients: {Q007: 120, H007: 15, X_OIL: 8, G017: 30, D076: 40, G014: 3, G011: 3, G033: 0.5, G022: 1, G024: 2, X_SALT: 1.5}
+  tags:
+    veg: false
+    vegan: false
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: [crustacean]
+    region: west
+    meal_slot: [lunch, dinner]
+- id: kachumber-salad
+  name: Kachumber salad
+  category: assembled
+  ingredients: {D043: 60, D076: 50, G017: 30, E033: 5, X_SALT: 0.5}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: []
+    region: pan_india
+    meal_slot: [snack, lunch, dinner]
+- id: fruit-chaat
+  name: Fruit chaat
+  category: assembled
+  ingredients: {E001: 60, E012: 50, E055: 30, E033: 5}
+  tags:
+    veg: true
+    vegan: true
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: []
+    may_contain: [gluten]
+    region: pan_india
+    meal_slot: [snack]
+- id: bhel-puri
+  name: Bhel puri
+  category: assembled
+  ingredients: {A012: 30, H012: 10, G017: 20, D076: 20, E064: 8, I001: 5, G009: 5, X_SALT: 1}
+  tags:
+    veg: true
+    vegan: true
+    jain: false
+    contains_egg: false
+    contains_onion_garlic: true
+    allergens: [peanut]
+    region: west
+    meal_slot: [snack]
+- id: cucumber-raita
+  name: Cucumber raita
+  category: assembled
+  ingredients: {X_CURD: 100, D043: 50, G025: 1, X_SALT: 0.8}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk]
+    region: pan_india
+    meal_slot: [lunch, dinner]
+- id: sweet-lassi
+  name: Sweet lassi
+  category: assembled
+  ingredients: {X_CURD: 150, X_SUGAR: 12, G020: 0.3}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk]
+    region: north
+    meal_slot: [breakfast, snack]
+- id: rice-kheer
+  name: Rice kheer
+  category: milk_sweet
+  ingredients: {A015: 15, L002: 150, X_SUGAR: 15, H005: 5, E058: 5, G020: 0.5}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk, tree_nuts]
+    region: pan_india
+    meal_slot: [snack]
+- id: suji-halwa
+  name: Suji halwa
+  category: sweet
+  ingredients: {A022: 30, X_GHEE: 12, X_SUGAR: 25, H005: 4, E058: 4, G020: 0.3}
+  tags:
+    veg: true
+    vegan: false
+    jain: true
+    contains_egg: false
+    contains_onion_garlic: false
+    allergens: [milk, gluten, tree_nuts]
+    region: north
+    meal_slot: [snack]
