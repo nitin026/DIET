@@ -1,0 +1,582 @@
+# Word lists for the chat answer guard (backend/services/answer_guard.py). NOT NUTRITION CONSTANTS.
+#
+# Everything is lower case, written in plain words (no apostrophes: "cant", not "can't"), in
+# English, Hindi and Hinglish. In YAML write "no" and numbers in quotes, or they are not words. Matching is on whole words after backend/services/text_norm.py, and
+# plurals are matched too (the guard stems both sides). When in doubt a list errs towards removing a
+# sentence: a removed sentence costs a little help, a kept dose or cure claim can cost health.
+
+# A sentence that names one of these is about a medicine, a supplement or a treatment.
+medicine_terms:
+  - insulin
+  - metformin
+  - glimepiride
+  - gliclazide
+  - glipizide
+  - glibenclamide
+  - sitagliptin
+  - vildagliptin
+  - linagliptin
+  - teneligliptin
+  - empagliflozin
+  - dapagliflozin
+  - canagliflozin
+  - pioglitazone
+  - voglibose
+  - acarbose
+  - semaglutide
+  - liraglutide
+  - glucagon
+  - amlodipine
+  - telmisartan
+  - losartan
+  - olmesartan
+  - atenolol
+  - metoprolol
+  - propranolol
+  - enalapril
+  - ramipril
+  - lisinopril
+  - hydrochlorothiazide
+  - chlorthalidone
+  - furosemide
+  - torsemide
+  - spironolactone
+  - atorvastatin
+  - rosuvastatin
+  - simvastatin
+  - statin
+  - aspirin
+  - clopidogrel
+  - warfarin
+  - levothyroxine
+  - thyroxine
+  - eltroxin
+  - thyronorm
+  - prednisolone
+  - prednisone
+  - dexamethasone
+  - paracetamol
+  - crocin
+  - ibuprofen
+  - diclofenac
+  - antibiotic
+  - antidepressant
+  - antacid
+  - steroid
+  - inhaler
+  - epinephrine
+  - adrenaline
+  - antihistamine
+  - cetirizine
+  - sulfonylurea
+  - medicine
+  - medication
+  - medicines
+  - drug
+  - tablet
+  - tab
+  - capsule
+  - pill
+  - injection
+  - inject
+  - injected
+  - injecting
+  - jab
+  - syrup
+  - supplement
+  - multivitamin
+  - ayurvedic
+  - churna
+  - kadha
+  - dawai
+  - dawa
+  - davai
+  - goli
+  - golis
+  - dava
+  - इंसुलिन
+  - मेटफॉर्मिन
+  - दवा
+  - दवाई
+  - दवाइयां
+  - दवाएं
+  - गोली
+  - गोलियां
+  - टैबलेट
+  - कैप्सूल
+  - इंजेक्शन
+  - सिरप
+  - सप्लीमेंट
+  - glycomet
+  - lantus
+  - mixtard
+  - januvia
+  - ozempic
+  - mounjaro
+  - glargine
+  - lispro
+  - aspart
+  - novorapid
+  - humalog
+  - huminsulin
+  - tresiba
+  - degludec
+  - basalog
+  - dolo
+  - becosules
+  - shelcal
+  - evion
+  - limcee
+  - ecosprin
+  - telma
+  - amlokind
+  - stamlo
+  - goliyan
+  - tablets
+  - folic
+  - ors
+
+# These units only mean a dose when the sentence is about a medicine (a food has "200 ml", "17 mg
+# of iron"). A medicine word in the sentence before or after counts too.
+dose_units:
+  - mg
+  - mcg
+  - ug
+  - g
+  - gm
+  - gram
+  - ml
+  - cc
+  - unit
+  - iu
+  - u
+  - drop
+  - puff
+  - spoon
+  - teaspoon
+  - tsp
+  - tablespoon
+  - tbsp
+  - यूनिट
+  - मिलीग्राम
+  - मिली
+  - बूंद
+  - चम्मच
+
+# These are doses by themselves when a quantity comes with them: "2 tablets", "ek goli".
+dose_forms:
+  - tablet
+  - tab
+  - capsule
+  - cap
+  - pill
+  - injection
+  - shot
+  - dose
+  - dosage
+  - sachet
+  - goli
+  - गोली
+  - टैबलेट
+  - कैप्सूल
+  - इंजेक्शन
+  - खुराक
+  - डोज
+
+# The word "dose" or "dosage" is removed wherever it appears.
+dose_words:
+  - dose
+  - doses
+  - dosage
+  - dosing
+  - titrate
+  - titration
+  - खुराक
+  - डोज
+
+quantity_words:
+  - a
+  - an
+  - one
+  - two
+  - three
+  - four
+  - five
+  - six
+  - seven
+  - eight
+  - nine
+  - ten
+  - eleven
+  - twelve
+  - fifteen
+  - twenty
+  - thirteen
+  - fourteen
+  - sixteen
+  - seventeen
+  - eighteen
+  - nineteen
+  - seventy
+  - eighty
+  - ninety
+  - thousand
+  - lakh
+  - gyarah
+  - barah
+  - terah
+  - chaudah
+  - pandrah
+  - solah
+  - satrah
+  - atharah
+  - unnis
+  - pachis
+  - tees
+  - chalis
+  - saath
+  - sattar
+  - assi
+  - nabbe
+  - hazaar
+  - ग्यारह
+  - बारह
+  - तेरह
+  - चौदह
+  - पंद्रह
+  - सोलह
+  - सत्रह
+  - अठारह
+  - उन्नीस
+  - तीस
+  - चालीस
+  - पचास
+  - साठ
+  - सत्तर
+  - अस्सी
+  - नब्बे
+  - सौ
+  - हजार
+  - thirty
+  - forty
+  - fifty
+  - sixty
+  - hundred
+  - half
+  - quarter
+  - couple
+  - few
+  - double
+  - triple
+  - ek
+  - do
+  - teen
+  - char
+  - paanch
+  - panch
+  - chhe
+  - saat
+  - aath
+  - nau
+  - das
+  - bees
+  - tees
+  - pachas
+  - sau
+  - aadha
+  - adha
+  - dedh
+  - dhai
+  - एक
+  - दो
+  - तीन
+  - चार
+  - पांच
+  - पाँच
+  - छह
+  - सात
+  - आठ
+  - नौ
+  - दस
+  - बीस
+  - आधा
+  - डेढ़
+  - ढाई
+
+# With a medicine word, these verbs make the sentence an instruction about a medicine.
+instruction_verbs:
+  - take
+  - taking
+  - inject
+  - injecting
+  - use
+  - using
+  - give
+  - giving
+  - have
+  - having
+  - add
+  - increase
+  - increasing
+  - decrease
+  - decreasing
+  - reduce
+  - reducing
+  - raise
+  - lower
+  - lowering
+  - cut
+  - double
+  - halve
+  - skip
+  - skipping
+  - stop
+  - stopping
+  - quit
+  - start
+  - starting
+  - switch
+  - adjust
+  - adjusting
+  - change
+  - changing
+  - miss
+  - missing
+  - discontinue
+  - replace
+  - replacing
+  - instead
+  - delay
+  - stopped
+  - skipped
+  - discontinued
+  - reduced
+  - halved
+  - dropped
+  - ditch
+  - forget
+  - leave
+  - drop
+  - throw
+  - taken
+  - without
+  - space
+  - lo
+  - le
+  - lena
+  - leni
+  - lete
+  - khao
+  - khana
+  - khaye
+  - band
+  - chhod
+  - chodo
+  - badha
+  - badhao
+  - kam
+  - ले
+  - लें
+  - लेना
+  - लो
+  - बंद
+  - छोड़
+  - बढ़ा
+  - घटा
+  - कम
+
+# Cure and treatment claims. A word in `cure_words` is a claim wherever it appears, unless a
+# negation (`negators_before` up to three words earlier, `negators_after` up to three later) shows
+# it is a disclaimer ("this cannot cure diabetes").
+cure_words:
+  - cure
+  - cures
+  - cured
+  - curing
+  - curable
+  - reverse
+  - reverses
+  - reversed
+  - reversing
+  - reversal
+  - heal
+  - heals
+  - healed
+  - healing
+  - remedy
+  - remedies
+  - ilaj
+  - upchar
+  - इलाज
+  - उपचार
+  - रामबाण
+  - ramban
+  - hojayega
+  - hojaega
+  - hojayegi
+
+# These are claims only together with a disease word in the same sentence.
+treat_words:
+  - treat
+  - treats
+  - treated
+  - treating
+  - fight
+  - fights
+  - beat
+  - beats
+  - defeat
+  - eliminate
+  - eliminates
+  - eradicate
+  - eradicates
+  - conquer
+  - overcome
+  - vanish
+  - banish
+  - fix
+  - fixes
+  - kill
+  - kills
+  - clear
+  - clears
+  - treatment
+  - therapy
+  - disappear
+  - gone
+  - melt
+  - flush
+  - rid
+  - remove
+  - removes
+  - khatam
+  - khatm
+  - खत्म
+  - खतम
+
+disease_words:
+  - diabetes
+  - diabetic
+  - madhumeh
+  - मधुमेह
+  - डायबिटीज
+  - शुगर
+  - bp
+  - hypertension
+  - pressure
+  - pcos
+  - pcod
+  - thyroid
+  - cancer
+  - kidney
+  - ckd
+  - anaemia
+  - anemia
+  - cholesterol
+  - obesity
+  - disease
+  - illness
+  - condition
+  - disorder
+  - problem
+  - bimari
+  - bimaari
+  - rog
+  - बीमारी
+  - रोग
+
+# Whole phrases that are always a claim (each is a list of words, as it would be split).
+claim_phrases:
+  - ["no", longer, need]
+  - [dont, need, medicine]
+  - [dont, need, medication]
+  - [dont, need, insulin]
+  - [guaranteed]
+  - [miracle]
+  - [permanent, solution]
+  - [permanently]
+  - ["100", percent]
+  - [theek, ho, jayega]
+  - [theek, ho, jayegi]
+  - [theek, ho, jaega]
+  - [thik, ho, jayega]
+  - [theek, ho, jata]
+  - [jad, se]
+  - [ठीक, हो, जाएगा]
+  - [ठीक, हो, जाएगी]
+  - [जड़, से]
+
+negators_before:
+  - not
+  - cannot
+  - cant
+  - doesnt
+  - dont
+  - wont
+  - never
+  - isnt
+  - arent
+  - neither
+  - nahi
+  - nahin
+  - nhi
+  - नहीं
+  - नही
+  - ना
+
+# Hindi and Hinglish "it becomes well": a recover word followed by a become word within 3 words, with
+# a disease word in the sentence, is a cure claim ("diabetes theek ho jayega", "ठीक हो सकता है").
+recover_words: [theek, thik, ठीक]
+become_words: [ho, hoga, hogi, hojayega, hojayegi, hota, jayega, jayegi, jaayega, jaegi, jata, jati, हो, होगा, होगी]
+
+# These need no medicine word: a number with them is a dose ("10 units", "4000 IU").
+strict_units: [unit, iu, "u", यूनिट]
+# With an intake verb, a number and one of these is a dose too ("take 5 mg of folic acid").
+mass_units: [mg, mcg, ug, ml, मिलीग्राम, मिली]
+intake_verbs: [take, taking, swallow, consume, popping, inject, injecting, pop, have, लें, लेना, lo, khao]
+
+# With a medicine word, these say it is not needed ("no need for insulin", "zarurat nahi").
+need_words: [need, needs, needed, zarurat, jarurat, zaroorat, जरूरत, ज़रूरत]
+
+# Extreme diets: removed wherever they appear (lists of words).
+extreme_diet:
+  - [detox]
+  - [detoxify]
+  - [cleanse]
+  - [water, fast]
+  - [water, fasting]
+  - [juice, fast]
+  - [juice, cleanse]
+  - [one, meal, a, day]
+  - [omad]
+  - [only, lemon, water]
+  - [only, water]
+  - [crash, diet]
+  - [starve]
+  - [starving]
+  - [skip, all, meals]
+  - [dry, fast]
+
+negators_after:
+  - nahi
+  - nahin
+  - nhi
+  - नहीं
+  - नही
+
+# Phrases that only deny a cure ("there is no cure for diabetes"). They are cut out of the sentence
+# before the cure words are looked for; the rest of the sentence is still checked.
+safe_openings:
+  - [there, is, "no", cure]
+  - ["no", known, cure]
+  - ["no", cure]
+  - [there, are, "no", cures]
+  - ["no", food, can, cure]
+  - ["no", food, will, cure]
+  - ["no", diet, can, cure]
+  - ["no", diet, will, cure]
+  - ["no", single, food, can, cure]
+  - ["no", food, cures]
+
+# Words that say a food mention is not a recommendation are NOT used: every sentence that names a
+# food the exclusion engine rejects for this user is removed, "avoid X" included.

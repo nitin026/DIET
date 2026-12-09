@@ -3,7 +3,8 @@
 # Format: <role>: <model id>
 groq:
   suggester: openai/gpt-oss-120b # suggests foods
-  writer: openai/gpt-oss-20b # writes user-facing text
+  writer: openai/gpt-oss-20b # writes user-facing text; also answers /api/chat
+  guard: meta-llama/llama-prompt-guard-2-86m # screens chat messages for prompt injection
 
 # Models run locally for guideline search (backend/rag/). Not checked against Groq at startup.
 # Downloaded from the Hugging Face hub the first time the index is built or searched.

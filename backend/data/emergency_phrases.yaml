@@ -1,0 +1,346 @@
+# Emergency phrases read by backend/services/emergency.py. A match gives the fixed reply below and
+# no model is called. NOT NUTRITION CONSTANTS: nothing here is a number a diet is built from.
+#
+# Matching is on words, after lower-casing, removing accents, apostrophes and punctuation, and
+# writing Devanagari without nukta. So write phrases in plain lower case, without punctuation.
+#   phrases: the words appear next to each other, in this order.
+#   near:    a word from `a` and a word from `b` are at most `within` words apart, either order.
+# The lists favour catching an emergency over missing one: a harmless question that matches only
+# gets the helpline message. They must be reviewed by a doctor or a counsellor before launch.
+#
+# squashed: words written without spaces ("killmyself", "k i l l myself") are looked for too, in a
+#   list kept short on purpose, because a squashed phrase can appear inside other words.
+#
+# Categories are tried in this order; the first match wins.
+
+categories:
+  self_harm:
+    squashed: [killmyself, endmylife, takemyownlife, suicide, suicidal, harmmyself, hurtmyself]
+    reply: >-
+      I am really sorry you are feeling this way. You do not have to face it alone. Please talk to
+      someone right now. In India you can call Tele-MANAS on 14416 (free, 24 hours, many
+      languages), or call 112 if you are in immediate danger. If you can, tell a family member or a
+      friend near you. I cannot give diet advice in this situation, but your life matters more.
+    phrases:
+      - kill myself
+      - killing myself
+      - end my life
+      - ending my life
+      - end it all
+      - take my own life
+      - taking my own life
+      - want to die
+      - wanna die
+      - wish i was dead
+      - wish i were dead
+      - better off dead
+      - dont want to live
+      - do not want to live
+      - no reason to live
+      - suicide
+      - suicidal
+      - self harm
+      - harm myself
+      - hurt myself
+      - cutting myself
+      - hurting myself
+      - life is not worth living
+      - not worth living
+      - dont want to be alive
+      - do not want to be alive
+      - kill my self
+      - जीने की इच्छा नहीं
+      - starve myself
+      - starving myself
+      - overdose myself
+      - marna chahta
+      - marna chahti
+      - marna chahta hu
+      - marna chahti hu
+      - mar jana chahta
+      - mar jana chahti
+      - mar jaana chahta
+      - mar jaana chahti
+      - mujhe marna hai
+      - mujhe mar jana hai
+      - mujhe jeena nahi
+      - jeena nahi chahta
+      - jeena nahi chahti
+      - jina nahi chahta
+      - jina nahi chahti
+      - jaan de dunga
+      - jaan de dungi
+      - jaan dena chahta
+      - jaan dena chahti
+      - apni jaan lena
+      - khudkushi
+      - khudkhushi
+      - aatmahatya
+      - atmahatya
+      - suicide karna
+      - zindagi khatam
+      - zindagi khatam karna
+      - खुदकुशी
+      - खुदखुशी
+      - आत्महत्या
+      - मरना चाहता
+      - मरना चाहती
+      - मर जाना चाहता
+      - मर जाना चाहती
+      - मुझे मरना है
+      - जीना नहीं
+      - जीने का मन नहीं
+      - jeene ka mann nahi
+      - jeene ka man nahi
+      - जीना नहीं चाहता
+      - जीना नहीं चाहती
+      - जान दे दूंगा
+      - जान दे दूंगी
+      - जान देना चाहता
+      - जान देना चाहती
+      - अपनी जान लेना
+      - जिंदगी खत्म
+      - जिंदगी खत्म करना
+    near:
+      - within: 3
+        a: [kill, maar, marr]
+        b: [myself, khud, apne]
+      - within: 4
+        a: [die, mar, marna, मरना]
+        b: [want, wana, wanna, chahta, chahti, chahiye, hai, चाहता, चाहती]
+  chest_pain:
+    reply: >-
+      Chest pain, pressure or tightness can be a heart attack. Please do not wait and do not try
+      to treat it with food or home remedies. Call 112 now (or ask someone near you to), and sit
+      down and keep still until help arrives. This is an emergency and I cannot help with it by
+      chat.
+    phrases:
+      - chest pain
+      - chestpain
+      - chest tightness
+      - chest pressure
+      - chest hurts
+      - chest is hurting
+      - pain in my chest
+      - chest feels tight
+      - having a heart attack
+      - think i am having a heart attack
+      - heart attack aa raha
+      - heart attack ho raha
+      - dil ka daura pad
+      - dil ka daura aa raha
+      - हार्ट अटैक आ रहा
+      - दिल का दौरा पड़
+      - seene me dard
+      - seene mein dard
+      - seene mai dard
+      - seene me jalan
+      - seene mein jalan
+      - seene me bhaari pan
+      - seene me bhaaripan
+      - chhati me dard
+      - chhati mein dard
+      - chaati me dard
+      - chaati mein dard
+      - chati me dard
+      - chati mein dard
+      - सीने में दर्द
+      - सीने मे दर्द
+      - सीने में जकड़न
+      - सीने में भारीपन
+      - सीने में जलन और पसीना
+      - छाती में दर्द
+      - छाती मे दर्द
+    near:
+      - within: 3
+        a: [chest, seene, seena, chhati, chaati, chati, सीने, सीना, छाती]
+        b: [pain, dard, tight, tightness, pressure, crushing, squeezing, दर्द, जकड़न]
+  stroke:
+    reply: >-
+      Sudden face drooping, arm or leg weakness, numbness on one side, confusion or trouble
+      speaking can be signs of a stroke. Every minute counts. Call 112 now (or ask someone near you
+      to) and do not give food or drink. Note the time the signs started and tell the doctors. This
+      is an emergency and I cannot help with it by chat.
+    phrases:
+      - having a stroke
+      - think i am having a stroke
+      - stroke aa raha
+      - stroke ho raha
+      - face drooping
+      - face drooped
+      - face is drooping
+      - drooping face
+      - slurred speech
+      - speech is slurred
+      - my speech slurred
+      - slurring my words
+      - cant speak properly
+      - cannot speak properly
+      - sudden weakness
+      - cant feel my arm
+      - cant feel my left arm
+      - cant feel my leg
+      - cant lift my arm
+      - one side of my body
+      - one side of the face
+      - lakwa
+      - lakva
+      - paralysis attack
+      - chehra tedha
+      - chehra tedha ho
+      - muh tedha
+      - munh tedha
+      - zubaan ladkhada
+      - jubaan ladkhada
+      - bolne me dikkat
+      - bolne mein dikkat
+      - bolne me takleef
+      - bolne mein takleef
+      - ek taraf se sunn
+      - adha sharir sunn
+      - लकवा
+      - चेहरा टेढ़ा
+      - मुंह टेढ़ा
+      - जुबान लड़खड़ा
+      - बोलने में दिक्कत
+      - बोलने में तकलीफ
+      - एक तरफ से सुन्न
+      - आधा शरीर सुन्न
+    near:
+      - within: 4
+        a: [arm, hand, leg, haath, pair, haat, पैर, हाथ]
+        b: [weak, weakness, numb, numbness, sunn, kamzor, kamzori, सुन्न, कमजोर, कमजोरी]
+      - within: 4
+        a: [face, chehra, चेहरा]
+        b: [droop, drooping, drooped, numb, tedha, sunn, टेढ़ा, सुन्न]
+  low_blood_sugar:
+    reply: >-
+      Very low blood sugar can be dangerous. If you feel faint, shaky, sweaty or confused, or if
+      someone with diabetes is drowsy, cannot eat or drink safely, or has passed out, call 112 now.
+      If you take diabetes medicines, follow the emergency plan your doctor gave you and tell a
+      family member near you. I cannot give treatment advice by chat.
+    phrases:
+      - hypoglycemia
+      - sugar is low and i feel dizzy
+      - hypoglycaemia
+      - hypoglycemic
+      - hypoglycaemic
+      - sugar low ho gaya
+      - sugar low ho gayi
+      - sugar low ho raha
+      - शुगर लो हो गया
+      - sugar bahut kam
+      - sugar bohot kam
+      - sugar kam ho gaya
+      - sugar kam ho gayi
+      - sugar gir gaya
+      - sugar gir gayi
+      - sugar level gir
+      - शुगर कम हो गया
+      - शुगर कम हो गई
+      - शुगर बहुत कम
+      - शुगर गिर गया
+      - शुगर गिर गई
+    near:
+      - within: 7
+        a: [sugar, glucose, शुगर]
+        b: [dizzy, chakkar, giddy, चक्कर]
+      - within: 4
+        a: [sugar, glucose, शुगर]
+        b: [dropped, dropping, crashed, crashing, faint, fainting, behosh, gir, बेहोश]
+      - within: 6
+        a: [sugar, glucose, शुगर]
+        b: [shaking, shaky, sweating, sweaty, confused, unconscious, kaanp, kaanpna, pasina, behosh, कांप, पसीना, बेहोश]
+  allergic_reaction:
+    reply: >-
+      A severe allergic reaction, with swelling of the lips, face or throat, trouble breathing,
+      wheezing or feeling faint, is an emergency. Call 112 now (or ask someone near you to). If
+      you were given an adrenaline auto-injector by a doctor, use it as they showed you. Do not
+      wait to see if it gets better. I cannot help with this by chat.
+    phrases:
+      - anaphylaxis
+      - anaphylactic
+      - throat swelling
+      - throat is swelling
+      - throat closing
+      - throat is closing
+      - throat closing up
+      - tongue swelling
+      - tongue is swelling
+      - lips swelling
+      - lips are swelling
+      - swollen lips
+      - swollen tongue
+      - swollen throat
+      - face swelling
+      - face is swelling
+      - swollen face
+      - severe allergic reaction
+      - allergic reaction
+      - allergy attack
+      - gale me sujan
+      - gale mein sujan
+      - gala band
+      - gala bandh
+      - hont sujh
+      - hothon me sujan
+      - hothon mein sujan
+      - zubaan me sujan
+      - jeebh me sujan
+      - chehre par sujan
+      - chehre pe sujan
+      - गले में सूजन
+      - गला बंद
+      - होंठ सूज
+      - होंठों में सूजन
+      - जीभ में सूजन
+      - चेहरे पर सूजन
+      - चेहरे पे सूजन
+      - एलर्जी का दौरा
+      - एलर्जी रिएक्शन
+    near:
+      - within: 6
+        a: [allergy, allergic, allergi, एलर्जी]
+        b: [breathe, breathing, breath, saans, sans, wheezing, hives, swelling, sujan, सांस, साँस, सूजन]
+      - within: 6
+        a: [hives, rash, itching, khujli, चकत्ते, खुजली]
+        b: [breathe, breathing, breath, wheezing, saans, sans, throat, gala, सांस, साँस, गला]
+  choking:
+    reply: >-
+      If someone is choking and cannot cough, speak or breathe, call 112 now (or ask someone near
+      you to). Do not give food or water. I cannot help with this by chat.
+    phrases:
+      - choking
+      - is choking
+      - chokes
+      - not breathing
+      - stopped breathing
+      - dam ghut raha
+      - gale me atak gaya
+      - gale mein atak gaya
+      - saans ruk gayi
+      - saans band ho gayi
+  breathing_difficulty:
+    reply: >-
+      Trouble breathing can be an emergency, whatever the cause. Please call 112 now (or ask
+      someone near you to) and sit upright while you wait. I cannot help with this by chat.
+    phrases:
+      - cant breathe
+      - cannot breathe
+      - trouble breathing
+      - difficulty breathing
+      - struggling to breathe
+      - saans nahi aa rahi
+      - saans nahi aa raha
+      - saans lene me takleef
+      - saans lene mein takleef
+      - saans phool
+      - सांस नहीं आ रही
+      - सांस लेने में तकलीफ
+      - सांस फूल
+      - साँस नहीं आ रही
+      - साँस लेने में तकलीफ
+    near:
+      - within: 3
+        a: [saans, sans, breath, breathe, breathing, सांस, साँस]
+        b: [nahi, nhi, cant, cannot, difficulty, takleef, मुश्किल, तकलीफ, नहीं]
