@@ -4,3 +4,24 @@
 groq:
   suggester: openai/gpt-oss-120b # suggests foods
   writer: openai/gpt-oss-20b # writes user-facing text
+
+# Models run locally for guideline search (backend/rag/). Not checked against Groq at startup.
+# Downloaded from the Hugging Face hub the first time the index is built or searched.
+rag:
+  embedder: e5-base # which entry of `embedders` the index uses; changing it needs a rebuild (make index)
+  embedders:
+    minilm:
+      id: sentence-transformers/all-MiniLM-L6-v2
+      max_seq_length: 256
+    bge-base:
+      id: BAAI/bge-base-en-v1.5
+      max_seq_length: 512
+    e5-base:
+      id: intfloat/multilingual-e5-base
+      query_prefix: "query: "
+      passage_prefix: "passage: "
+      max_seq_length: 512
+    bge-m3: # dense vectors only
+      id: BAAI/bge-m3
+      max_seq_length: 512
+  reranker: cross-encoder/ms-marco-MiniLM-L-6-v2 # re-ranks the merged candidates

@@ -1,0 +1,6 @@
+# The source PDFs in docs/icmr/ that are searched, with the display name used in citations.
+# A PDF not listed here is not indexed. IFCT2017.pdf is left out on purpose: food composition
+# comes from backend/data/ifct_2017.csv through food_db, never from retrieval.
+documents:
+  Dietary_Guidelines_ICMR_NIN.pdf: DGI 2024
+  feismo.com-rda-2020-full-ver-pr_c42c1a1305f77b0437971bf313e8344f.pdf: ICMR-NIN RDA 2020

@@ -1,4 +1,4 @@
-.PHONY: dev test test-fast test-slow lint eval
+.PHONY: dev test test-fast test-slow lint eval index
 
 dev:
 	uv run uvicorn backend.main:app --reload
@@ -18,6 +18,9 @@ lint:
 	uv run ruff format --check .
 	uv run mypy backend
 	uv run mypy --strict backend/services
+
+index:
+	uv run python scripts/build_rag_index.py
 
 eval:
 	uv run python -m evals

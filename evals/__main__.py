@@ -1,3 +1,7 @@
-"""Entry point for `make eval`. No evals are defined yet."""
+"""Entry point for `make eval`: runs the guideline-search recall eval."""
 
-print("No evals defined yet.")
+import sys
+
+from evals.rag_eval import run
+
+sys.exit(run())

@@ -17,3 +17,8 @@ htmlcov/
 docs/icmr_text/
 
 .claude/settings.local.json
+
+# Built from the PDFs by scripts/build_rag_index.py
+data/index/
+data/index_compare/
+data/embed_cache/

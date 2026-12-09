@@ -1,0 +1,218 @@
+# Questions for the guideline search (backend/rag/). FOR REVIEW.
+#
+# doc        display name of the source (see backend/data/rag_docs.yaml)
+# pdf_pages  PDF page numbers (the page of the PDF file, not the number printed on the page) where
+#            the answer is. A search counts as a hit when one of its top 5 results is from `doc`
+#            and its page range covers one of these pages.
+# split      tune (30: the only ones used to choose settings) or holdout (10: reported, never tuned on)
+# evidence   a phrase that is on that page. `tests/unit/test_rag_eval.py` checks it against the PDF,
+#            so a wrong page number is caught. It is not what the search sees.
+#
+# Run: uv run python -m evals   (recall@5, target 0.85)
+questions:
+# --- ICMR-NIN RDA 2020
+- id: rda-sodium-adult
+  split: tune
+  question: What is the recommended daily intake of sodium for Indian adults?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [42]
+  evidence: Sodium 2000 mg
+- id: rda-sodium-hypertension
+  split: holdout
+  question: How much sodium can a person with high blood pressure have in a day?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [183]
+  evidence: 1,500 milligrams
+- id: rda-iron-adult-rda
+  split: tune
+  question: What is the recommended dietary allowance of iron for adult women?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [40]
+  evidence: "Iron Zinc Iodine Thiamine"
+- id: rda-iron-upper-limit
+  split: tune
+  question: What is the tolerable upper limit of iron intake for adults?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [43]
+  evidence: "Iron Zinc Iodine Niacin"
+- id: rda-bmr-equation
+  split: holdout
+  question: Which equations estimate the basal metabolic rate from body weight for Indian adults?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [63]
+  evidence: Table 4.10
+- id: rda-physical-activity-level
+  split: tune
+  question: What physical activity level multiple of BMR is used for a sedentary person?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [64]
+  evidence: "Sedentary Work 1.60"
+- id: rda-pregnancy-energy
+  split: tune
+  question: How many extra kilocalories a day does a pregnant woman need in the second and third trimesters?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [68, 69]
+  evidence: 350 kcal
+- id: rda-pregnancy-protein
+  split: holdout
+  question: What is the extra protein requirement during pregnancy by trimester?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [92]
+  evidence: Table 5.2
+- id: rda-protein-ear
+  split: tune
+  question: What is the estimated average requirement of protein in grams per kilogram body weight for adults?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [114]
+  evidence: Table 5.21
+- id: rda-visible-fat
+  split: tune
+  question: How much visible fat per day is recommended for adults by activity level?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [129]
+  evidence: Table 6.4
+- id: rda-fibre
+  split: holdout
+  question: What is the adequate intake of dietary fibre for adults?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [140]
+  evidence: Table 7.4
+- id: rda-calcium-ear
+  split: tune
+  question: What is the estimated average requirement of calcium for Indian adults?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [168]
+  evidence: Table 8.1.7
+- id: rda-reference-weight
+  split: tune
+  question: What reference body weight is used for the Indian reference man and woman?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [33]
+  evidence: 65 kg
+- id: rda-amdr
+  split: holdout
+  question: What is the acceptable macronutrient distribution range of total fat and carbohydrate as percent of energy?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [42]
+  evidence: ACCEPTABLE MACRONUTRIENT DISTRIBUTION
+- id: rda-elderly-protein
+  split: tune
+  question: What is the protein RDA for men and women aged 60 years and above?
+  doc: ICMR-NIN RDA 2020
+  pdf_pages: [42]
+  evidence: "RDA - 30 54.0"
+# --- DGI 2024
+- id: dgi-salt-limit
+  split: tune
+  question: What is the maximum amount of salt an adult should eat in a day?
+  doc: DGI 2024
+  pdf_pages: [90, 93]
+  evidence: 5g per day
+- id: dgi-cereal-share
+  split: tune
+  question: What is the maximum share of energy that should come from cereals?
+  doc: DGI 2024
+  pdf_pages: [16]
+  evidence: "limited to 45% of the total energy"
+- id: dgi-protein-minimum
+  split: tune
+  question: What is the minimum percent of energy from protein in the balanced diet?
+  doc: DGI 2024
+  pdf_pages: [22]
+  evidence: "from proteins"
+- id: dgi-my-plate-vegetarian
+  split: holdout
+  question: How many grams of cereals, pulses and vegetables are in My Plate for the Day for a 2000 kcal vegetarian diet?
+  doc: DGI 2024
+  pdf_pages: [24]
+  evidence: Cereals (incl. millets) 250
+- id: dgi-carbohydrate-energy
+  split: tune
+  question: How many kilocalories does one gram of carbohydrate provide?
+  doc: DGI 2024
+  pdf_pages: [25]
+  evidence: "The major sources of carbohydrates"
+- id: dgi-pregnancy-protein
+  split: tune
+  question: How much additional protein does a pregnant woman need according to the guidelines?
+  doc: DGI 2024
+  pdf_pages: [31]
+  evidence: "An additional 8g of protein"
+- id: dgi-lactation-protein
+  split: tune
+  question: How much extra protein does a breastfeeding mother need?
+  doc: DGI 2024
+  pdf_pages: [32]
+  evidence: "13.6"
+- id: dgi-visible-fat
+  split: holdout
+  question: How much visible fat is recommended per day?
+  doc: DGI 2024
+  pdf_pages: [71]
+  evidence: "How much visible fats do we need"
+- id: dgi-bmi-formula
+  split: tune
+  question: How is body mass index calculated?
+  doc: DGI 2024
+  pdf_pages: [79]
+  evidence: "What is Body Mass Index"
+- id: dgi-overweight-cutoff
+  split: tune
+  question: What BMI cut-off defines overweight for Asian Indians?
+  doc: DGI 2024
+  pdf_pages: [80]
+  evidence: "BMI ranging over 23 to 27.5"
+- id: dgi-obesity-cutoff
+  split: tune
+  question: At what BMI is a person obese according to the Asian cut-offs?
+  doc: DGI 2024
+  pdf_pages: [81]
+  evidence: "BMI above 27.5"
+- id: dgi-exclusive-breastfeeding
+  split: holdout
+  question: For how long should an infant be exclusively breastfed?
+  doc: DGI 2024
+  pdf_pages: [39]
+  evidence: first 6 months
+- id: dgi-cereal-pulse-ratio
+  split: tune
+  question: In what ratio should cereals and pulses be combined to improve protein quality?
+  doc: DGI 2024
+  pdf_pages: [78]
+  evidence: "3:1"
+- id: dgi-vegetables-daily
+  split: tune
+  question: How many grams of vegetables should be eaten each day?
+  doc: DGI 2024
+  pdf_pages: [67]
+  evidence: 400g
+- id: dgi-physical-activity
+  split: tune
+  question: How many minutes of brisk walking per day help adults stay healthy?
+  doc: DGI 2024
+  pdf_pages: [89]
+  evidence: brisk walk
+- id: dgi-iodized-salt
+  split: holdout
+  question: Which kind of salt should be used?
+  doc: DGI 2024
+  pdf_pages: [93]
+  evidence: iodized salt
+- id: dgi-steaming
+  split: tune
+  question: Is steaming or blanching better for keeping nutrients in vegetables?
+  doc: DGI 2024
+  pdf_pages: [99]
+  evidence: Steaming is better than blanching
+- id: dgi-washing-grains
+  split: tune
+  question: Should rice and dals be washed several times before cooking?
+  doc: DGI 2024
+  pdf_pages: [105]
+  evidence: Do not wash food grains
+- id: dgi-ultra-processed
+  split: holdout
+  question: Why should ultra-processed foods be avoided?
+  doc: DGI 2024
+  pdf_pages: [110, 111]
+  evidence: Ultra
