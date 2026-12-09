@@ -45,6 +45,7 @@ def citation(chunk: Chunk) -> Citation:
         last_pdf_page=chunk.last_page,
         printed_page=chunk.printed_page,
         heading=chunk.heading,
+        other_pdf_pages=chunk.other_pdf_pages,
     )
 
 
@@ -53,6 +54,7 @@ class Searcher:
         self._index = index
         self._embedder = embedder
         self._reranker = reranker
+        self._whole_tables = {c.id: c.text for c in index.chunks if c.kind == "table"}
 
     def search(self, query: str, top: int = RESULTS) -> list[SearchHit]:
         query = query.strip()
@@ -65,15 +67,19 @@ class Searcher:
         if not merged:
             return []
         ids = [chunk_id for chunk_id, _ in merged]
-        scores = self._reranker.score(query, [rerank_text(index.chunks[i]) for i in ids])
+        scores = self._reranker.score(query, [rerank_text(index.searchable[i]) for i in ids])
         ranked = sorted(zip(ids, scores, strict=True), key=lambda pair: (-pair[1], pair[0]))
+        whole_tables = self._whole_tables
         hits = []
         for chunk_id, score in ranked[:top]:
-            chunk = index.chunks[chunk_id]
+            chunk = index.searchable[chunk_id]
             hits.append(
                 SearchHit(
                     text=chunk.text,
                     kind=chunk.kind,
+                    table_text=whole_tables.get(chunk.table_id)
+                    if chunk.table_id is not None
+                    else None,
                     citation=citation(chunk),
                     score=round(score, 4),
                     dense_rank=dense.index(chunk_id) + 1 if chunk_id in dense else None,

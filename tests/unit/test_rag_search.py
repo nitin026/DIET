@@ -73,9 +73,9 @@ def test_table_labels_drop_the_numbers():
     )
 
 
-def test_a_table_is_embedded_by_its_labels_and_a_text_chunk_whole():
+def test_a_table_is_embedded_by_its_labels_and_prose_with_where_it_comes_from():
     assert embed_text(CHUNKS[3]) == "Minerals\nSodium mg | Potassium mg | Copper mg"
-    assert embed_text(CHUNKS[0]).startswith("Salt\nSalt intake")
+    assert embed_text(CHUNKS[0]).startswith("DGI 2024 > Salt\nSalt intake")
 
 
 # --- reciprocal rank fusion --------------------------------------------------------------------

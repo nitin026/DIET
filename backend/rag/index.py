@@ -153,15 +153,25 @@ def table_labels(text: str) -> str:
 
 
 def embed_text(chunk: Chunk) -> str:
-    body = table_labels(chunk.text)[:EMBED_TABLE_CHARS] if chunk.kind == "table" else chunk.text
-    return f"{chunk.heading}\n{body}" if chunk.heading else body
+    """What the embedder reads. A prose chunk starts with where it comes from: "doc > heading"."""
+    if chunk.kind == "row":
+        return chunk.text  # a row sentence already names the document and the table
+    if chunk.kind == "table":
+        body = table_labels(chunk.text)[:EMBED_TABLE_CHARS]
+        return f"{chunk.heading}\n{body}" if chunk.heading else body
+    where = f"{chunk.doc} > {chunk.heading}" if chunk.heading else chunk.doc
+    return f"{where}\n{chunk.text}"
 
 
 def bm25_text(chunk: Chunk) -> str:
+    if chunk.kind == "row":
+        return chunk.text
     return f"{chunk.heading or ''} {chunk.text}"
 
 
 def rerank_text(chunk: Chunk) -> str:
+    if chunk.kind == "row":
+        return chunk.text
     body = table_labels(chunk.text) if chunk.kind == "table" else chunk.text
     return f"{chunk.heading}\n{body}" if chunk.heading else body
 
@@ -214,7 +224,8 @@ def build_index(
 ) -> dict[str, Any]:
     if not chunks:
         raise RagIndexError("no chunks to index")
-    vectors = embed_cached(embedder, [embed_text(c) for c in chunks], models, cache_dir)
+    searchable = [c for c in chunks if c.searchable]
+    vectors = embed_cached(embedder, [embed_text(c) for c in searchable], models, cache_dir)
     index = faiss.IndexFlatIP(vectors.shape[1])  # inner product of unit vectors = cosine
     index.add(vectors)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -225,6 +236,7 @@ def build_index(
     meta = {
         "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "chunks": len(chunks),
+        "searchable": len(searchable),
         "dimension": int(vectors.shape[1]),
         "models": models,
         "sources": _sources(docs_dir),
@@ -235,7 +247,8 @@ def build_index(
 
 @dataclass(frozen=True)
 class LoadedIndex:
-    chunks: list[Chunk]
+    chunks: list[Chunk]  # every chunk, including whole tables that are only shown with their rows
+    searchable: list[Chunk]  # the ones in `faiss` and `bm25`, in the same order
     faiss: Any
     bm25: BM25Okapi
     meta: dict[str, Any]
@@ -253,6 +266,8 @@ def load_index(out_dir: Path = INDEX_DIR, models: dict[str, str] | None = None) 
         ) from error
     if models is not None and meta["models"] != models:
         raise RagIndexError("The index was built with other models. Rebuild it.")
-    if index.ntotal != len(chunks) or meta["chunks"] != len(chunks):
+    searchable = [c for c in chunks if c.searchable]
+    if index.ntotal != len(searchable) or meta["chunks"] != len(chunks):
         raise RagIndexError("The index files do not match each other. Rebuild it.")
-    return LoadedIndex(chunks, index, BM25Okapi([tokens(bm25_text(c)) for c in chunks]), meta)
+    bm25 = BM25Okapi([tokens(bm25_text(c)) for c in searchable])
+    return LoadedIndex(chunks, searchable, index, bm25, meta)

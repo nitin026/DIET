@@ -127,7 +127,8 @@ def print_report(reports: dict[str, Report]) -> None:
             f"MRR: {report.mrr:.3f}"
         )
         for doc, results in sorted(report.by_doc.items()):
-            print(f"           {doc}: {sum(results)}/{len(results)}")
+            share = sum(results) / len(results)
+            print(f"           {doc}: {sum(results)}/{len(results)} = {share:.3f}")
     for question, got in reports["all"].misses:
         print(
             f"  MISS [{question.split}] {question.id}: want {question.doc} "

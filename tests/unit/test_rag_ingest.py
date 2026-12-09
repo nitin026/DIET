@@ -216,3 +216,72 @@ def test_tiny_fragments_are_dropped_and_ids_run_on():
 def test_ocr_flag_is_kept_on_chunks():
     chunks = chunk_pages("D", [page(1, prose(3), None, ocr=True)])
     assert chunks and all(c.ocr for c in chunks)
+
+
+# --- table rows --------------------------------------------------------------------------------
+
+from backend.models.rag import Chunk  # noqa: E402
+from backend.rag.ingest import dedupe_tables, table_rows  # noqa: E402
+
+PAL = [
+    "Table 4.11. Physical activity level",
+    "Activity WHO 2004 FAO",
+    "Sedentary Work 1.60 1.53",
+    "Moderate Work 1.90 1.80",
+    "Heavy Work 2.50 2.30",
+]
+
+
+def test_each_row_becomes_a_sentence_with_document_table_columns_and_page():
+    rows = table_rows(PAL, "ICMR-NIN RDA 2020", PAL[0], 64)
+    assert len(rows) == 3
+    assert rows[0] == (
+        "ICMR-NIN RDA 2020, Table 4.11. Physical activity level. "
+        "Columns: Activity WHO 2004 FAO. Row Sedentary Work: 1.60 1.53. (PDF page 64)"
+    )
+    assert "Row Heavy Work: 2.50 2.30." in rows[2]
+
+
+def test_a_wrapped_row_label_stays_with_its_row():
+    rows = table_rows([*PAL[:3], "(light activity)", *PAL[3:]], "D", PAL[0], 1)
+    assert "Row Sedentary Work: 1.60 1.53. (light activity)" in rows[0]
+
+
+def test_a_table_chunk_with_rows_is_shown_not_searched():
+    chunks = chunk_pages("D", [page(7, "\n".join([SENTENCE.strip(), *PAL, SENTENCE.strip()]))])
+    whole = next(c for c in chunks if c.kind == "table")
+    rows = [c for c in chunks if c.kind == "row"]
+    assert not whole.searchable and len(rows) == 3
+    assert all(r.table_id == whole.id and r.searchable for r in rows)
+
+
+def test_a_table_with_no_numeric_rows_is_still_searched():
+    assert table_rows(["Table 1. Words only", "a b c"], "D", "Table 1.", 1) == []
+
+
+def _chunk(i: int, kind: str, text: str, page: int, table_id: int | None = None) -> Chunk:
+    return Chunk(
+        id=i, doc="D", first_page=page, last_page=page, printed_page=None, heading=None,
+        kind=kind, text=text, table_id=table_id,
+    )  # type: ignore[arg-type]  # fmt: skip
+
+
+def test_a_repeated_table_is_kept_once_with_every_page():
+    table = "Sodium 2000 mg\nPotassium 3500 mg\nCopper 1.7 mg\nIron 17 mg"
+    chunks = [
+        _chunk(0, "table", table, 42),
+        _chunk(1, "row", "row one", 42, table_id=0),
+        _chunk(2, "text", "prose in between the two copies", 50),
+        _chunk(3, "table", table, 183),
+        _chunk(4, "row", "row one", 183, table_id=3),
+    ]
+    out = dedupe_tables(chunks)
+    assert [c.kind for c in out] == ["table", "row", "text"]
+    assert out[0].other_pdf_pages == (183,) and out[1].other_pdf_pages == (183,)
+    assert [c.id for c in out] == [0, 1, 2] and out[1].table_id == 0
+
+
+def test_different_tables_are_not_merged():
+    a = _chunk(0, "table", "Sodium 2000 mg Potassium 3500 mg Copper 1.7 mg", 1)
+    b = _chunk(1, "table", "Protein 54 g Energy 2000 kcal Fibre 40 g", 2)
+    assert dedupe_tables([a, b]) == [a, b]

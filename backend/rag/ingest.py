@@ -11,6 +11,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import pypdf
 import yaml
@@ -247,6 +248,35 @@ def split_prose(lines: Sequence[tuple[str, int]]) -> list[tuple[str, int, int]]:
     return out
 
 
+def table_rows(block: Sequence[str], doc: str, caption: str | None, page: int) -> list[str]:
+    """One sentence per table row: document, caption, column headers, row label, values, page.
+
+    The PDF text has no cell borders, so the column headers are the short lines before the first
+    numeric row, and a row is a line of numbers with the words before them as its label."""
+    first = next((i for i, line in enumerate(block) if _tabular(line)), None)
+    if first is None:
+        return []
+    columns = [line for line in block[:first] if not _CAPTION.match(line)]
+    title = caption or "table"
+    head = f"{doc}, {title}."
+    if columns:
+        head += " Columns: " + "; ".join(columns) + "."
+    rows: list[str] = []
+    for line in block[first:]:
+        if _NOTE.match(line):
+            continue
+        words = line.split()
+        if not _tabular(line):
+            if rows:  # the rest of a row label that wrapped onto the next line
+                rows[-1] += " " + line
+            continue
+        cut = next((i for i, w in enumerate(words) if _NUMBER.match(w)), 0)
+        label = " ".join(words[:cut]) or "(row)"
+        values = " ".join(words[cut:])
+        rows.append(f"Row {label}: {values}.")
+    return [f"{head} {row} (PDF page {page})" for row in rows]
+
+
 def chunk_pages(doc: str, pages: Iterable[PageText], first_id: int = 0) -> list[Chunk]:
     """All chunks of one document, in reading order."""
     chunks: list[Chunk] = []
@@ -255,9 +285,17 @@ def chunk_pages(doc: str, pages: Iterable[PageText], first_id: int = 0) -> list[
     printed_by_page: dict[int, str | None] = {}
     ocr_by_page: dict[int, bool] = {}
 
-    def add(text: str, first: int, last: int, kind: str, head: str | None) -> None:
+    def add(
+        text: str,
+        first: int,
+        last: int,
+        kind: Literal["text", "table", "row"],
+        head: str | None,
+        table_id: int | None = None,
+        searchable: bool = True,
+    ) -> int | None:
         if len(text) < MIN_CHUNK_CHARS:
-            return
+            return None
         chunks.append(
             Chunk(
                 id=first_id + len(chunks),
@@ -266,11 +304,14 @@ def chunk_pages(doc: str, pages: Iterable[PageText], first_id: int = 0) -> list[
                 last_page=last,
                 printed_page=printed_by_page.get(first),
                 heading=head,
-                kind="table" if kind == "table" else "text",
+                kind=kind,
                 text=text,
+                table_id=table_id,
+                searchable=searchable,
                 ocr=any(ocr_by_page.get(n, False) for n in range(first, last + 1)),
             )
         )
+        return first_id + len(chunks) - 1
 
     def flush() -> None:
         nonlocal buffer
@@ -291,7 +332,13 @@ def chunk_pages(doc: str, pages: Iterable[PageText], first_id: int = 0) -> list[
                 block = lines[region[0] : region[1]]
                 caption = next((b for b in block[:4] if _CAPTION.match(b)), None)
                 head = caption or heading
-                add("\n".join(block), page.number, page.number, "table", head)
+                rows = table_rows(block, doc, caption or heading, page.number)
+                whole = add(
+                    "\n".join(block), page.number, page.number, "table", head,
+                    searchable=not rows,
+                )  # fmt: skip
+                for row in rows if whole is not None else []:
+                    add(row, page.number, page.number, "row", head, table_id=whole)
                 index = region[1]
                 continue
             line = lines[index]
@@ -304,6 +351,62 @@ def chunk_pages(doc: str, pages: Iterable[PageText], first_id: int = 0) -> list[
             index += 1
     flush()
     return chunks
+
+
+# --- repeated tables --------------------------------------------------------------------------
+
+DUPLICATE_SIMILARITY = 0.9  # share of words two tables have in common to count as the same table
+
+
+def _words(text: str) -> frozenset[str]:
+    return frozenset(re.findall(r"[a-z0-9]+(?:[.,][0-9]+)*", text.lower()))
+
+
+def _similar(a: frozenset[str], b: frozenset[str]) -> bool:
+    return bool(a and b) and len(a & b) / len(a | b) >= DUPLICATE_SIMILARITY
+
+
+def dedupe_tables(chunks: list[Chunk]) -> list[Chunk]:
+    """Keep one copy of a table that the document repeats (a summary table and its chapter).
+
+    The kept copy lists the other copies' pages in `other_pdf_pages`; the repeated copy and its
+    rows are dropped. Chunk ids are renumbered from 0 and `table_id` follows."""
+    kept: list[tuple[Chunk, frozenset[str]]] = []
+    merged: dict[int, int] = {}  # id of a dropped whole table -> id of the copy that stays
+    extra_pages: dict[int, set[int]] = {}
+    for chunk in chunks:
+        if chunk.kind != "table":
+            continue
+        words = _words(chunk.text)
+        twin = next((k for k, w in kept if k.doc == chunk.doc and _similar(words, w)), None)
+        if twin is None:
+            kept.append((chunk, words))
+        else:
+            merged[chunk.id] = twin.id
+            pages = {*range(chunk.first_page, chunk.last_page + 1), *chunk.other_pdf_pages}
+            extra_pages.setdefault(twin.id, set()).update(pages)
+    out: list[Chunk] = []
+    for chunk in chunks:
+        if chunk.id in merged or (chunk.table_id is not None and chunk.table_id in merged):
+            continue
+        extra = set(extra_pages.get(chunk.id, set()))
+        if chunk.kind == "row" and chunk.table_id is not None:
+            extra |= extra_pages.get(chunk.table_id, set())
+        own = {*range(chunk.first_page, chunk.last_page + 1)}
+        repeated = sorted({*chunk.other_pdf_pages, *extra} - own)
+        out.append(
+            chunk.model_copy(update={"other_pdf_pages": tuple(repeated)}) if repeated else chunk
+        )
+    new_id = {chunk.id: i for i, chunk in enumerate(out)}
+    return [
+        c.model_copy(
+            update={
+                "id": new_id[c.id],
+                "table_id": new_id[c.table_id] if c.table_id is not None else None,
+            }
+        )
+        for c in out
+    ]
 
 
 # --- whole corpus ------------------------------------------------------------------------------
@@ -324,7 +427,18 @@ def ingest_all(
     for file_name, name in names.items():
         pdf = docs_dir / file_name
         pages = read_pages(pdf, ocr)
-        made = chunk_pages(name, pages, first_id=len(chunks))
+        made = chunk_pages(name, pages, first_id=0)
+        before = len(made)
+        made = dedupe_tables(made)
+        made = [
+            c.model_copy(
+                update={
+                    "id": c.id + len(chunks),
+                    "table_id": None if c.table_id is None else c.table_id + len(chunks),
+                }
+            )
+            for c in made
+        ]
         chunks += made
         report[name] = {
             "pages": len(pages),
@@ -332,5 +446,7 @@ def ingest_all(
             "empty_pages": sum(1 for p in pages if len(p.text) < MIN_PAGE_CHARS),
             "chunks": len(made),
             "table_chunks": sum(c.kind == "table" for c in made),
+            "row_chunks": sum(c.kind == "row" for c in made),
+            "repeated_chunks_dropped": before - len(made),
         }
     return chunks, report
