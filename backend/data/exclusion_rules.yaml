@@ -1,0 +1,169 @@
+# Exclusion rules read by backend/services/exclusions.py. The code only applies them.
+#
+# NOT NUTRITION CONSTANTS, except `sodium`, which points at icmr_constants.yaml.
+# The diet, fasting and allergen lists below are cultural and safety rules written for this
+# project. They are conservative where practice varies. A dietitian or the owner should review
+# them before they are shown to users. Rejecting a safe dish costs a choice; passing an unsafe one
+# can cost health, so when in doubt a rule excludes.
+#
+# Code tokens:
+#   F001        one food code (IFCT 2017 codes, or X_ stand-ins from standin_foods.yaml)
+#   G011-G013   a range within one food group letter
+#   F*          every code of food group F
+# A dish ingredient that matches nothing in `classified` is rejected for every user.
+
+classified:
+  [A*, B*, C*, D*, E*, F*, G*, H*, I*, J*, K*, L*, M*, N*, O*, P*, Q*, R*, S*,
+   X_OIL, X_GHEE, X_SUGAR, X_SALT, X_CURD]
+
+groups:
+  # --- animal foods
+  flesh: [N*, O*, P*, Q*, R*, S*]       # poultry, meat, fish and shellfish
+  poultry_meat: [N*, O*]
+  pork: [O048-O057]
+  egg: [M*]
+  dairy: [L001-L004, X_GHEE, X_CURD]    # ghee is milk fat; curd and khoa are milk products
+  # --- plant groups
+  alcohol: [K001]                       # toddy
+  onion_garlic: [G011-G013, G017-G018, D058]   # D058 is spring onion
+  root_vegetables: [F*]                 # roots, tubers and rhizomes, including lotus root
+  ginger: [G014, G015]                  # fresh ginger and mango ginger
+  mushroom: [J*]
+  brinjal: [D010-D031]
+  bamboo_shoot: [D002]
+  grains: [A*]                          # cereals, millets, pseudo-cereals, and their flour
+  # Dals, whole pulses, soya, and tender pods that are also eaten as beans or peas.
+  beans: [B*, D003, D032, D039, D047-D050, D061, D067]
+  common_salt: [X_SALT]
+  added_sugar: [X_SUGAR, I*]            # sugar, jaggery, sugarcane juice
+
+# What each diet forbids. require_tags and forbid_tags name boolean fields of the dish's own tags
+# (backend/models/food.py DishTags). They are checked as well as the ingredients, so a dish
+# whose tags and ingredients disagree is rejected whichever is wrong.
+diets:
+  vegetarian:
+    forbid: [flesh, egg]
+    require_tags: [veg]
+    forbid_tags: [contains_egg]
+  eggetarian:
+    forbid: [flesh]
+  vegan:
+    forbid: [flesh, egg, dairy]
+    require_tags: [veg, vegan]
+    forbid_tags: [contains_egg]
+  jain:
+    # Practice varies between Jain households. This is the strict reading: no root vegetables,
+    # onion, garlic, ginger, mushrooms, brinjal or bamboo shoot, and no alcohol.
+    forbid: [flesh, egg, root_vegetables, onion_garlic, ginger, mushroom, brinjal, bamboo_shoot,
+             alcohol]
+    require_tags: [veg, jain]
+    forbid_tags: [contains_egg, contains_onion_garlic]
+  sattvic:
+    # Sattvic: no flesh, egg, onion, garlic, mushroom or alcohol. Milk and ghee are welcome.
+    # Chillies and other strong spices are not excluded; traditions differ on them.
+    forbid: [flesh, egg, onion_garlic, mushroom, alcohol]
+    require_tags: [veg]
+    forbid_tags: [contains_egg, contains_onion_garlic]
+  halal:
+    # Pork and alcohol are excluded. Whether meat is halal depends on how it was slaughtered,
+    # which no dish record shows, so meat dishes pass with a warning.
+    forbid: [pork, alcohol]
+    warn:
+      - groups: [poultry_meat]
+        message: Meat must be halal-certified or slaughtered by halal rules; the dish data cannot show this.
+  pescatarian:
+    # Fish, shellfish, eggs and dairy are allowed. Poultry and other meat are not.
+    forbid: [poultry_meat]
+  non_vegetarian: {}
+
+# Fasting days. Applied on top of the diet.
+# Navratri (Hindu fast): no grains and no common salt, as asked. Fasting households also keep
+# onion, garlic, flesh, egg and alcohol out, so those are excluded here too. Dals and other
+# pulses are NOT excluded for Navratri, because the owner's spec lists grains and salt only;
+# many households avoid them as well. Vrat-permitted seeds (kuttu, rajgira, sama) are not
+# modelled: amaranth and little millet count as grains. Rock salt (sendha namak) is not in the
+# food database, so a dish with any listed salt is rejected.
+# Ekadashi: no grains and no beans (every pulse, soya, and tender bean or pea pod). Salt is
+# allowed. Onion, garlic, flesh, egg and alcohol are excluded for the same reason as above.
+fasting:
+  navratri:
+    forbid: [grains, common_salt, onion_garlic, flesh, egg, alcohol]
+    forbid_tags: [contains_egg, contains_onion_garlic]
+    require_tags: [veg]
+  ekadashi:
+    forbid: [grains, beans, onion_garlic, flesh, egg, alcohol]
+    forbid_tags: [contains_egg, contains_onion_garlic]
+    require_tags: [veg]
+
+# Hidden and obvious sources of each allergen. Every Allergen in backend/models/food.py must
+# appear. A dish is also rejected when its own tags list the allergen as contained or possible.
+allergens:
+  milk:
+    - codes: [L001-L004]
+      why: milk, paneer or khoa
+    - codes: [X_GHEE]
+      why: ghee is milk fat and can carry milk protein
+    - codes: [X_CURD]
+      why: curd is a milk product
+  egg:
+    - codes: [M*]
+      why: egg
+  gluten:
+    - codes: [A004, A018-A024]
+      why: wheat, barley or a wheat product (atta, maida, semolina, bulgur, vermicelli)
+    - codes: [G019]
+      why: commercial asafoetida (hing) is commonly compounded with wheat flour
+  peanut:
+    - codes: [H012]
+      why: groundnut
+    - codes: [X_OIL]
+      why: the cooking oil is not specified and may be groundnut (peanut) oil
+  tree_nuts:
+    # Coconut is not counted as a tree nut here. Arecanut is not a nut allergen.
+    - codes: [H001, H005, H017, H018, H021]
+      why: almond, cashew, pine seed, pistachio or walnut
+  sesame:
+    - codes: [H009-H011]
+      why: sesame (gingelly) seeds
+    - codes: [X_OIL]
+      why: the cooking oil is not specified and may be sesame (gingelly) oil
+  mustard:
+    - codes: [H013, C026]
+      why: mustard seed or mustard leaves
+    - codes: [X_OIL]
+      why: the cooking oil is not specified and may be mustard oil
+  soy:
+    - codes: [B024-B025]
+      why: soya bean
+    - codes: [X_OIL]
+      why: the cooking oil is not specified and may be soybean oil
+  fish:
+    - codes: [P*, S001-S006]
+      why: fish
+  crustacean:
+    - codes: [Q001-Q005, Q007-Q008, S007-S010]
+      why: crab, lobster or prawn
+  mollusc:
+    - codes: [Q006, R*]
+      why: oyster, clam, octopus or squid
+
+# Conditions with exclusion rules. A condition with no entry here (pcos, ckd, anaemia) has none:
+# the result carries a warning saying so.
+conditions:
+  t2dm:
+    forbid: [added_sugar]
+    why: contains added sugar
+  hypertension:
+    why: sodium is above the per-meal cap
+
+# Sodium cap per meal for hypertension. No ICMR table splits a daily sodium limit by meal, so the
+# shares below are a PROJECT ASSUMPTION (not sourced); a dietitian should confirm them.
+sodium:
+  daily_cap_constant: sodium_hypertension_specific     # icmr_constants.yaml, mg/day
+  # Sodium in listed salt = grams x (sodium_recommended / salt_maximum) = 2000 mg / 5 g.
+  salt_codes: [X_SALT]
+  salt_sodium_numerator_constant: sodium_recommended
+  salt_sodium_denominator_constant: salt_maximum
+  # Pure fat and sugar stand-ins: no sodium is assumed. IFCT has no value for them.
+  negligible_codes: [X_OIL, X_GHEE, X_SUGAR]
+  slot_share: {breakfast: 0.25, lunch: 0.35, snack: 0.10, dinner: 0.30}
