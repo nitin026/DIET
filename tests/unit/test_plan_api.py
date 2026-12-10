@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from backend.main import create_app
 from backend.routers.plan import get_llm_client
+from tests.auth_helpers import sign_in
 from tests.plan_helpers import Down, FakeModel
 from tests.targets_helpers import payload
 
@@ -22,7 +23,7 @@ def make_client():
         app = create_app(startup_check=lambda: None)
         if model is not None:
             app.dependency_overrides[get_llm_client] = lambda: model
-        client = TestClient(app, raise_server_exceptions=False)
+        client = sign_in(TestClient(app, raise_server_exceptions=False))
         clients.append(client)
         return client
 

@@ -37,6 +37,10 @@ _SODIUM_MARGIN = 0.999  # stay just under the sodium cap, so rounding cannot cro
 class NoSafePlan(RuntimeError):
     """No dish in the database fits this person for a meal. The plan cannot be made."""
 
+    def __init__(self, message: str, slot: str = "") -> None:
+        super().__init__(message)
+        self.slot = slot
+
 
 class PlanSafetyError(RuntimeError):
     """A finished day failed the final exclusion check. It must never be returned."""
@@ -194,9 +198,8 @@ class PlanContext:
             if not (a := self.assess(i, slot_index)).blocking and i not in used_today
         ]
         if not safe:
-            raise NoSafePlan(
-                f"No dish in the database fits every restriction for {SLOT_NAMES[slot_index]}."
-            )
+            slot = SLOT_NAMES[slot_index]
+            raise NoSafePlan(f"No dish in the database fits every restriction for {slot}.", slot)
         return min(safe, key=lambda a: (a.scale_gap, *_density_key(a)))
 
     # --- a whole day -----------------------------------------------------------------------

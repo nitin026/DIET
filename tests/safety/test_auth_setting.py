@@ -1,22 +1,25 @@
-"""Production must never run without accounts."""
+"""Production must not run with a weak session key, and the app always requires signing in."""
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.main import UnsafeConfigError, create_app
+from tests.auth_helpers import sign_in
+
+LONG_SECRET = "s" * 32
 
 
-def client() -> TestClient:
-    return TestClient(create_app(startup_check=lambda: None))
+def client(base_url: str = "http://testserver") -> TestClient:
+    return TestClient(create_app(startup_check=lambda: None), base_url=base_url)
 
 
-@pytest.mark.parametrize("auth_enabled", [None, "false", "0", ""])
-def test_production_without_auth_refuses_to_start(monkeypatch, auth_enabled):
+@pytest.mark.parametrize("secret", [None, "", "short", "s" * 31])
+def test_production_without_a_long_session_secret_refuses_to_start(monkeypatch, secret):
     monkeypatch.setenv("APP_ENV", "production")
-    if auth_enabled is not None:
-        monkeypatch.setenv("AUTH_ENABLED", auth_enabled)
-    with pytest.raises(UnsafeConfigError, match="AUTH_ENABLED"), client():
+    if secret is not None:
+        monkeypatch.setenv("JWT_SECRET_KEY", secret)
+    with pytest.raises(UnsafeConfigError, match="JWT_SECRET_KEY"), client():
         pass
 
 
@@ -27,16 +30,31 @@ def test_unknown_app_env_refuses_to_start(monkeypatch, app_env):
         pass
 
 
-def test_production_with_auth_starts(monkeypatch):
+def test_production_with_a_secret_starts_and_sends_a_secure_cookie(monkeypatch):
     monkeypatch.setenv("APP_ENV", "production")
-    monkeypatch.setenv("AUTH_ENABLED", "true")
-    with client() as running:
-        assert running.get("/api/config").json() == {"auth_enabled": True}
+    monkeypatch.setenv("JWT_SECRET_KEY", LONG_SECRET)
+    with client("https://testserver") as running:
+        response = running.post(
+            "/api/auth/signup",
+            json={"email": "a@example.com", "password": "a long password", "consent": True},
+        )
+        assert running.get("/api/auth/me").status_code == 200
+    cookie = response.headers["set-cookie"].lower()
+    assert "secure" in cookie and "httponly" in cookie and "samesite=lax" in cookie
 
 
-def test_development_defaults_to_auth_off_and_serves_the_form():
+def test_there_is_no_setting_that_turns_sign_in_off(monkeypatch):
+    monkeypatch.setenv("AUTH_ENABLED", "false")
     with client() as running:
-        assert running.get("/api/config").json() == {"auth_enabled": False}
+        assert running.get("/api/profile").status_code == 401
+        assert sign_in(running).get("/api/auth/me").status_code == 200
+
+
+def test_the_app_page_is_served():
+    with client() as running:
         page = running.get("/")
-    assert page.status_code == 200
-    assert 'id="profile-form"' in page.text
+        script = running.get("/js/main.js")
+    assert page.status_code == 200 and "not medical advice" in page.text
+    assert script.status_code == 200
+    assert script.headers["content-type"].startswith("text/javascript")
+    assert "default-src 'self'" in page.headers["content-security-policy"]

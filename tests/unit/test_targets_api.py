@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import create_app
+from tests.auth_helpers import sign_in
 from tests.targets_helpers import payload, woman
 
 
@@ -14,7 +15,7 @@ def client():
     app = create_app(startup_check=lambda: None)
     # Server errors come back as 500 responses so the status code can be asserted.
     with TestClient(app, raise_server_exceptions=False) as test_client:
-        yield test_client
+        yield sign_in(test_client)
 
 
 def test_post_targets_returns_200(client):

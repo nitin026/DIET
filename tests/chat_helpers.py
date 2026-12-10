@@ -10,6 +10,7 @@ from backend.agents.meal_planner import LLMUnavailable
 from backend.main import create_app
 from backend.models.rag import Citation, SearchHit
 from backend.routers.chat import get_chat_llm, get_search
+from tests.auth_helpers import sign_in
 from tests.targets_helpers import payload
 
 SAFE_VERDICT = "0.0001"
@@ -107,7 +108,7 @@ def make_client(
     app = create_app(startup_check=lambda: None, index_check=index_check)
     app.dependency_overrides[get_chat_llm] = lambda: llm or FakeChat()
     app.dependency_overrides[get_search] = lambda: search or FakeSearch(DEFAULT_HITS)
-    return TestClient(app, raise_server_exceptions=False)
+    return sign_in(TestClient(app, raise_server_exceptions=False))
 
 
 def parse_sse(text: str) -> list[tuple[str, dict[str, Any]]]:

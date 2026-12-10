@@ -22,3 +22,6 @@ docs/icmr_text/
 data/index/
 data/index_compare/
 data/embed_cache/
+
+# The development database holds accounts and health data
+data/*.db

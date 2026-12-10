@@ -15,6 +15,7 @@ from backend.models.profile import HealthProfile
 from backend.services.constants_loader import CONSTANTS_PATH, load_constants
 from backend.services.nutrition import ConstantError, Constants, compute_targets
 from backend.services.nutrition.macros import fat_and_carbohydrate
+from tests.auth_helpers import sign_in
 from tests.targets_helpers import expected_shown_bmi, payload, targets, woman
 
 DATA = yaml.safe_load(CONSTANTS_PATH.read_text(encoding="utf-8"))
@@ -140,6 +141,7 @@ def test_no_ckd_note_without_ckd(body):
 
 def test_ckd_in_pregnancy_over_the_api():
     with TestClient(create_app(startup_check=lambda: None)) as client:
+        sign_in(client)
         body = woman(conditions=["ckd"], pregnancy_trimester=2)
         data = client.post("/api/targets", json=body).json()
     assert data["ckd_protein_information"] == []

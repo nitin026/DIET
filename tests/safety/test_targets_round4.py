@@ -11,6 +11,7 @@ from backend.main import create_app
 from backend.models.targets import TargetValue
 from backend.services.constants_loader import CONSTANTS_PATH, load_constants
 from backend.services.nutrition.macros import protein_information
+from tests.auth_helpers import sign_in
 from tests.targets_helpers import (
     MICRONUTRIENTS,
     expected_shown_bmi,
@@ -136,6 +137,7 @@ def test_the_ckd_reason_comes_first(body, start, others):
 
 def test_blocked_plan_over_the_api():
     with TestClient(create_app(startup_check=lambda: None)) as client:
+        sign_in(client)
         response = client.post("/api/targets", json=payload(weight_kg=110))
     assert response.status_code == 200
     data = response.json()

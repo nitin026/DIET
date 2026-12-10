@@ -281,6 +281,7 @@ class ChatContext:
     grounding: str  # everything the answer's numbers may come from
     own_numbers: bool
     passages: int
+    sources: dict[str, str]  # citation tag -> the text it points to, to show the reader
 
 
 def _clean(question: str) -> str:
@@ -298,20 +299,24 @@ def build_context(
     parts = ["<context>", *person_lines(request)]
     allowed: set[str] = set()
     own = targets is not None
+    sources: dict[str, str] = {}
     if targets is not None:
         lines, tags = targets_lines(targets, request.message)
         parts += ["The person's own daily targets, from the app's calculator. Cite each as shown:"]
         parts += lines
         allowed.update(tags)
+        sources = {t: "\n".join(x for x in lines if f"[{t}]" in x) for t in tags}
     if not own and asks_about_plan(request.message):
         parts += ["The person's current meal plan:", *plan_lines(request.plan)]
     for number, passage in enumerate(passages, start=1):
         cite_as = " ".join(f"[{t}]" for t in passage.tags)
         parts.append(f"Passage {number}, cite as {cite_as}:\n{passage.text}")
         allowed.update(passage.tags)
+        for tag in passage.tags:
+            sources[tag] = "\n\n".join(filter(None, [sources.get(tag), passage.text]))
     if not own and not passages:
         parts.append("No passage was found for this question.")
     parts += ["</context>", "<question>", _clean(request.message), "</question>"]
     prompt = "\n".join(parts)
     grounding = prompt.split("<question>")[0]  # the question is no evidence for its own numbers
-    return ChatContext(prompt, frozenset(allowed), grounding, own, len(passages))
+    return ChatContext(prompt, frozenset(allowed), grounding, own, len(passages), sources)

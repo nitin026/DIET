@@ -21,7 +21,6 @@ class Settings(BaseSettings):
 
     # Any other spelling is rejected, so a typo cannot pass as development.
     app_env: Literal["development", "production"] = "development"
-    auth_enabled: bool = False  # production refuses to start while this is false
 
     # SecretStr keeps values out of logs and tracebacks.
     groq_api_key: SecretStr = SecretStr("")

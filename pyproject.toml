@@ -4,14 +4,18 @@ version = "0.1.0"
 description = "Informational AI dietitian for Indian users. Not medical advice."
 requires-python = ">=3.11"
 dependencies = [
+    "alembic>=1.20.1",
+    "argon2-cffi>=25.1.0",
     "faiss-cpu>=1.16.1",
     "fastapi",
     "httpx",
     "pydantic-settings",
+    "pyjwt>=2.15.1",
     "pyyaml",
     "rank-bm25>=0.2.2",
     "scipy>=1.17.1",
     "sentence-transformers>=6.3.0",
+    "sqlalchemy>=2",
     "uvicorn[standard]",
 ]
 
@@ -21,6 +25,7 @@ dev = [
     "hypothesis>=6.170.33",
     "mypy",
     "pillow>=13.0.0",
+    "playwright>=1.65.3",
     "pypdf",
     "pypdfium2>=5.15.2",
     "pytest",

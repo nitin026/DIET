@@ -231,7 +231,10 @@ def _pieces(text: str) -> list[str]:
 
 async def _say(text: str, kind: str, **extra: object) -> AsyncIterator[ChatEvent]:
     for piece in _pieces(text):
-        yield ChatEvent("token", {"text": piece})
+        data: dict[str, object] = {"text": piece}
+        if kind == "emergency":  # known from the first piece, so it is styled at once
+            data["kind"] = kind
+        yield ChatEvent("token", data)
         await asyncio.sleep(0)
     yield ChatEvent("done", {"kind": kind, "disclaimer": DISCLAIMER, **extra})
 
@@ -318,6 +321,7 @@ async def _answer_events(
             "kind": "answer",
             "disclaimer": DISCLAIMER,
             "citations": cited,
+            "sources": {t: context.sources[t] for t in cited},
             "guard_removed": guard.removed,
             "guard_rules": guard.fired,
         },

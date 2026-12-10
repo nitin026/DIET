@@ -8,13 +8,14 @@ from pydantic import ValidationError
 
 from backend.main import create_app
 from backend.models.profile import HealthProfile
+from tests.auth_helpers import sign_in
 from tests.targets_helpers import payload, woman
 
 
 @pytest.fixture
 def client():
     with TestClient(create_app(startup_check=lambda: None)) as test_client:
-        yield test_client
+        yield sign_in(test_client)
 
 
 NOT_INTEGERS = [True, False, "0", "1", "2", "", "false", "none"]

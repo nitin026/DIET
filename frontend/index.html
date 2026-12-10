@@ -3,105 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Dietitian: daily targets</title>
-  <link rel="stylesheet" href="style.css">
+  <title>AI Dietitian</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<main>
-  <h1>Daily nutrition targets</h1>
-  <p>Informational estimate, not medical advice.</p>
-  <p id="status" role="status">Loading…</p>
-
-  <form id="profile-form" hidden>
-    <label>Age (years) <input name="age" type="number" step="1" required></label>
-    <label>Sex
-      <select name="sex" required>
-        <option value="">Choose…</option>
-        <option value="female">Female</option>
-        <option value="male">Male</option>
-      </select>
-    </label>
-    <label>Height (cm) <input name="height_cm" type="number" step="any" required></label>
-    <label>Weight (kg; pre-pregnancy weight if pregnant)
-      <input name="weight_kg" type="number" step="any" required></label>
-    <label>Waist (cm, optional) <input name="waist_cm" type="number" step="any"></label>
-    <label>Activity
-      <select name="activity" required>
-        <option value="">Choose…</option>
-        <option value="sedentary">Sedentary</option>
-        <option value="moderate">Moderate</option>
-        <option value="heavy">Heavy</option>
-      </select>
-    </label>
-    <label>Goal
-      <select name="goal" required>
-        <option value="">Choose…</option>
-        <option value="lose">Lose weight</option>
-        <option value="maintain">Maintain weight</option>
-        <option value="gain">Gain weight</option>
-      </select>
-    </label>
-    <label>Diet
-      <select name="diet_type" required>
-        <option value="">Choose…</option>
-        <option value="vegetarian">Vegetarian</option>
-        <option value="vegan">Vegan</option>
-        <option value="jain">Jain</option>
-        <option value="eggetarian">Eggetarian</option>
-        <option value="non_vegetarian">Non-vegetarian</option>
-      </select>
-    </label>
-    <fieldset>
-      <legend>Conditions (leave unticked if none)</legend>
-      <label><input type="checkbox" name="conditions" value="t2dm"> Type 2 diabetes</label>
-      <label><input type="checkbox" name="conditions" value="hypertension"> Hypertension</label>
-      <label><input type="checkbox" name="conditions" value="pcos"> PCOS</label>
-      <label><input type="checkbox" name="conditions" value="ckd"> Chronic kidney disease</label>
-      <label><input type="checkbox" name="conditions" value="anaemia"> Anaemia</label>
-    </fieldset>
-    <fieldset id="female-only" disabled hidden>
-      <legend>Pregnancy or breastfeeding (optional)</legend>
-      <label>Pregnancy trimester <input name="pregnancy_trimester" type="number" step="1"></label>
-      <label>Months since birth, if breastfeeding
-        <input name="lactation_months" type="number" step="1"></label>
-    </fieldset>
-    <button type="submit">Show targets</button>
-  </form>
-
-  <section id="results" aria-live="polite"></section>
-
-  <section id="chat" hidden>
-    <h2>Ask a question</h2>
-    <p>Your diet and health conditions are taken from the form above when it is filled in.</p>
-    <form id="chat-form">
-      <fieldset>
-        <legend>Food allergies (leave unticked if none)</legend>
-      <label><input type="checkbox" name="allergens" value="milk"> Milk</label>
-      <label><input type="checkbox" name="allergens" value="egg"> Egg</label>
-      <label><input type="checkbox" name="allergens" value="gluten"> Gluten</label>
-      <label><input type="checkbox" name="allergens" value="peanut"> Peanut</label>
-      <label><input type="checkbox" name="allergens" value="tree_nuts"> Tree nuts</label>
-      <label><input type="checkbox" name="allergens" value="sesame"> Sesame</label>
-      <label><input type="checkbox" name="allergens" value="mustard"> Mustard</label>
-      <label><input type="checkbox" name="allergens" value="soy"> Soy</label>
-      <label><input type="checkbox" name="allergens" value="fish"> Fish</label>
-      <label><input type="checkbox" name="allergens" value="crustacean"> Crustaceans (prawn, crab)</label>
-      <label><input type="checkbox" name="allergens" value="mollusc"> Molluscs</label>
-      </fieldset>
-      <fieldset>
-        <legend>Fasting today (leave unticked if none)</legend>
-        <label><input type="checkbox" name="fasting" value="navratri"> Navratri</label>
-        <label><input type="checkbox" name="fasting" value="ekadashi"> Ekadashi</label>
-      </fieldset>
-      <label>Your question
-        <textarea name="message" rows="3" maxlength="1000" required></textarea></label>
-      <button type="submit">Ask</button>
-    </form>
-    <p id="chat-status" role="status"></p>
-    <p id="chat-answer" aria-live="polite"></p>
-    <p class="disclaimer">Informational only, not medical advice.</p>
-  </section>
+<a class="skip" href="#main" data-i18n="app.skip">Skip to content</a>
+<header>
+  <div class="bar">
+    <p class="brand" data-i18n="app.name">AI Dietitian</p>
+    <div class="bar-actions">
+      <button type="button" id="lang" class="small">हिन्दी</button>
+      <button type="button" id="logout" class="small" data-i18n="nav.signout" hidden>Sign out</button>
+    </div>
+  </div>
+  <nav id="nav" aria-label="Main" hidden></nav>
+</header>
+<main id="main" tabindex="-1">
+  <p role="status">Loading…</p>
+  <noscript>This app needs JavaScript.</noscript>
 </main>
-<script src="app.js"></script>
+<footer>
+  <p data-i18n="app.footer">Informational, not medical advice. Ask a doctor or registered dietitian before changing your diet.</p>
+  <p data-i18n="app.emergency">In an emergency call 112. For mental health support call Tele-MANAS on 14416.</p>
+</footer>
+<script type="module" src="/js/main.js"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from backend.main import create_app
 from backend.services.constants_loader import CONSTANTS_PATH, load_constants
 from backend.services.nutrition.macros import fat_and_carbohydrate
+from tests.auth_helpers import sign_in
 from tests.targets_helpers import payload, targets, woman
 
 ADVICE = "Please follow your nephrologist's or renal dietitian's advice."
@@ -65,6 +66,7 @@ def test_ckd_gives_energy_and_bmi_only(name):
 
 def test_ckd_response_over_the_api():
     with TestClient(create_app(startup_check=lambda: None)) as client:
+        sign_in(client)
         data = client.post("/api/targets", json=payload(conditions=["ckd"])).json()
     for field in WITHHELD:
         assert data[field] is None, field

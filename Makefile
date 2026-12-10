@@ -1,4 +1,4 @@
-.PHONY: dev test test-fast test-slow lint eval index
+.PHONY: dev test test-fast test-slow lint eval index migrate
 
 dev:
 	uv run uvicorn backend.main:app --reload
@@ -24,3 +24,6 @@ index:
 
 eval:
 	uv run python -m evals
+
+migrate:
+	uv run alembic upgrade head
