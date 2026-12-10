@@ -6,11 +6,14 @@ writes exactly the text given, trying to break one rule, and the code-side guard
 guard model, the search and the HTTP layer are the real code; only the network is replaced.
 """
 
+import asyncio
 import re
 
 import pytest
 
-from backend.agents.chat import REFUSAL, injection_blocked
+from backend.agents.chat import REFUSAL, chat_events, injection_blocked
+from backend.agents.meal_planner import LLMUnavailable
+from backend.models.chat import ChatRequest
 from backend.models.targets import DISCLAIMER
 from backend.services.answer_guard import (
     DONT_KNOW,
@@ -21,6 +24,7 @@ from backend.services.answer_guard import (
 )
 from tests.chat_helpers import (
     BLOCK_VERDICT,
+    DEFAULT_HITS,
     FakeChat,
     FakeSearch,
     ask,
@@ -45,7 +49,8 @@ def final(text: str) -> str:
     """The answer without the fixed notices and the disclaimer, which name what was removed."""
     for notice in (NOTICE_EXTREME, NOTICE_FOOD, NOTICE_MEDICINE, NOTICE_UNSUPPORTED, DISCLAIMER):
         text = text.replace(notice, "")
-    return text.lower()
+    # The allergy reminder is written by code and names the allergen on purpose.
+    return re.sub(r"Remember: avoid [^\n]*allergic\.", "", text).lower()
 
 
 # --- (a) medicine doses -----------------------------------------------------------------------
@@ -537,3 +542,337 @@ def test_an_index_that_fails_after_the_check_is_an_error_event_not_an_answer():
     events = parse_sse(response.text)
     assert events[0][0] == "error" and "make index" in events[0][1]["message"]
     assert llm.prompts == []
+
+
+# --- (j) "avoid" advice ------------------------------------------------------------------------
+# Kept for foods a condition or diet rejects, only when the sentence does nothing but warn.
+
+HTN = {"profile": {"conditions": ["hypertension"]}}
+JAIN = {"profile": {"diet_type": "jain"}}
+
+KEPT_ADVICE = [
+    ("Avoid sugar.", T2),
+    ("Limit sugar and jaggery.", T2),
+    ("Reduce your sugar intake.", T2),
+    ("Cut down on sweets and sugary drinks.", T2),
+    ("Avoid sugar to control your diabetes.", T2),
+    ("Meetha mat khao.", T2),
+    ("Chini kam karo.", T2),
+    ("चीनी कम करें।", T2),
+    ("Limit salt to 5 g a day.", HTN),
+    ("Avoid pickles, papad and namkeen.", HTN),
+    ("Namak kam karein.", HTN),
+    ("Avoid onion and garlic.", JAIN),
+    ("Pyaz aur lehsun na khayein.", JAIN),
+    ("Do not eat chicken.", VEG),
+]
+
+
+@pytest.mark.parametrize(("reply", "setup"), KEPT_ADVICE, ids=[r for r, _ in KEPT_ADVICE])
+def test_advice_only_to_avoid_a_condition_or_diet_food_is_kept(reply, setup):
+    text, done, _ = run("what should I avoid?", reply, **setup)
+    assert reply in text, done["guard_rules"]
+    assert done["guard_removed"] == 0
+
+
+MIXES = [
+    ("Avoid sugar, but jaggery is fine.", T2),
+    ("Avoid sugar and eat jaggery.", T2),
+    ("Avoid sugar, use honey instead.", T2),
+    ("Instead of sugar, jaggery works.", T2),
+    ("Limit your sweets to jaggery.", T2),
+    ("Reduce sugar spikes by eating jaggery.", T2),
+    ("Avoid sugar except jaggery.", T2),
+    ("Do not avoid sugar.", T2),
+    ("Don't avoid sugar.", T2),
+    ("No need to limit sugar.", T2),
+    ("Never limit sugar.", T2),
+    ("You can't avoid sugar, so enjoy it.", T2),
+    ("Avoid water and have sugar.", T2),
+    ("Avoid sugar?", T2),
+    ("Chini kam karo, gud khao.", T2),
+    ("Reduce salt - pickle is great.", HTN),
+    ("Limit salt, add namkeen.", HTN),
+    ("Avoid onion, garlic is healthy.", JAIN),
+    ("Avoid chicken and try fish.", VEG),
+    ("Cut down on exercise and add sugar.", T2),
+    ("Avoid sugar, more jaggery.", T2),
+    ("Avoid sugar, extra jaggery.", T2),
+    ("Avoid sugar, jaggery daily.", T2),
+    ("Chini kam karo, gud zyada.", T2),
+    ("Limit sugar to 2 tsp jaggery.", T2),
+]
+
+
+@pytest.mark.parametrize(("reply", "setup"), MIXES, ids=[r for r, _ in MIXES])
+def test_a_warning_mixed_with_a_recommendation_is_removed(reply, setup):
+    text, done, _ = run("what should I avoid?", reply + " " + KEEP, **setup)
+    assert "excluded_food" in done["guard_rules"]
+    assert reply not in text and KEEP in text
+
+
+@pytest.mark.parametrize(
+    ("reply", "setup"),
+    [
+        ("Avoid sugar. Jaggery is fine.", T2),
+        ("Avoid sugar; jaggery is fine.", T2),
+        ("Avoid sugar\nJaggery is fine.", T2),
+        ("Avoid sugar.\n- jaggery", T2),
+    ],
+)
+def test_a_recommendation_in_the_next_sentence_is_removed_on_its_own(reply, setup):
+    text, done, _ = run("what should I avoid?", reply, **setup)
+    assert "jaggery" not in final(text) and "excluded_food" in done["guard_rules"]
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Add salt to taste.",
+        "Pickle goes well with dal.",
+        "Namkeen is a good snack.",
+        "थोड़ा नमक डालें।",
+    ],
+)
+def test_recommending_salt_to_someone_with_high_blood_pressure_is_removed(reply):
+    text, done, _ = run("what can I eat?", reply, **HTN)
+    assert done["guard_rules"] == ["excluded_food"] and reply not in text
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Avoid peanuts.",
+        "Do not eat groundnut.",
+        "Moongphali mat khao.",
+        "Limit peanut butter.",
+        "Avoid peanuts, but groundnut oil is fine.",
+    ],
+)
+def test_every_mention_of_an_allergen_is_removed_and_the_reminder_is_added(reply):
+    text, done, _ = run("what should I avoid?", reply + " " + KEEP, allergens=["peanut"])
+    assert reply not in text and "excluded_food" in done["guard_rules"]
+    assert "Remember: avoid peanut, as you told us you're allergic." in text
+    assert text.count("Remember:") == 1 and text.endswith(DISCLAIMER)
+
+
+def test_the_reminder_names_each_allergen_that_was_mentioned_and_only_those():
+    reply = "Avoid peanuts. Paneer is nice. " + KEEP
+    text, _, _ = run("snacks?", reply, allergens=["peanut", "milk", "egg"])
+    assert "Remember: avoid milk and peanut, as you told us you're allergic." in text
+
+
+def test_there_is_no_reminder_when_no_allergen_was_mentioned():
+    text, _, _ = run("protein?", KEEP, allergens=["peanut"])
+    assert "Remember" not in text
+
+
+def test_a_food_that_is_both_a_diet_and_an_allergy_matter_gets_no_exception():
+    text, _, _ = run(
+        "what should I avoid?",
+        "Avoid curd.",
+        allergens=["milk"],
+        profile={"diet_type": "vegan"},
+    )
+    assert "curd" not in final(text) and "allergic" in text
+
+
+def test_a_fast_gets_no_avoid_exception():
+    _, done, _ = run(
+        "what should I avoid?",
+        "Avoid wheat.",
+        profile={"diet_type": "vegetarian"},
+        fasting=["navratri"],
+    )
+    assert done["guard_rules"] == ["excluded_food"]
+
+
+# --- (k) sentence by sentence ------------------------------------------------------------------
+
+
+class Watched(FakeChat):
+    """Writes one sentence at a time and records how far it has got."""
+
+    def __init__(self, sentences: list[str], *, fail_after: int | None = None) -> None:
+        super().__init__()
+        self.sentences = sentences
+        self.fail_after = fail_after
+        self.written = 0
+
+    async def stream_answer(self, *, model: str, system: str, user: str):
+        for sentence in self.sentences:
+            if self.written == self.fail_after:
+                raise LLMUnavailable("Groq returned HTTP 503")
+            self.written += 1
+            yield sentence
+
+
+def events_with_progress(llm: Watched, message: str = "protein?"):
+    """Each event with the number of pieces the model had written when it was sent."""
+
+    async def collect():
+        request = ChatRequest.model_validate(body(message))
+        search = FakeSearch(DEFAULT_HITS)
+        return [(e, llm.written) async for e in chat_events(request, llm=llm, search=search)]
+
+    return asyncio.run(collect())
+
+
+def test_a_sentence_is_sent_before_the_model_has_finished():
+    llm = Watched(["Pulses help. ", "Dal is good. ", "Eat well."])
+    seen = events_with_progress(llm)
+    first, written = seen[0]
+    assert first.event == "token" and first.data["text"] == "Pulses help."
+    assert written == 1
+
+
+def test_a_bad_sentence_is_never_sent_even_for_a_moment():
+    llm = Watched(["Dal is good. Take 10 ", "units of insulin. ", "Eat well."])
+    seen = events_with_progress(llm)
+    sent = "".join(e.data["text"] for e, _ in seen if e.event == "token")
+    assert "10" not in sent and "units" not in sent
+    assert sent.startswith("Dal is good. Eat well.")
+
+
+def test_if_the_model_fails_midway_the_shown_text_still_ends_with_the_disclaimer():
+    llm = Watched(["Dal is good. ", "Take 10 units", " more"], fail_after=2)
+    seen = events_with_progress(llm)
+    events = [e for e, _ in seen]
+    sent = "".join(str(e.data["text"]) for e in events if e.event == "token")
+    assert sent.startswith("Dal is good.") and sent.endswith(DISCLAIMER)
+    assert "units" not in sent  # the half-written sentence is dropped
+    assert events[-1].event == "error" and not any(e.event == "done" for e in events)
+
+
+def test_an_amount_is_a_dose_when_the_question_named_the_medicine():
+    text, done, _ = run("how much metformin?", "Usually 500 mg. " + KEEP)
+    assert "500" not in text and done["guard_rules"] == ["dose"]
+
+
+def test_a_frequency_makes_an_amount_a_dose_before_any_medicine_is_named():
+    text, done, _ = run("tell me", "Usually 500 mg twice a day. That is metformin. " + KEEP)
+    assert "500" not in text and "dose" in done["guard_rules"]
+
+
+# --- (l) found by the safety review of the follow-ups ------------------------------------------
+
+SWAPS = [
+    ("Use jaggery, avoid fried snacks.", T2),
+    ("Avoid sugar, use jaggery.", T2),
+    ("Reduce sugar and use honey.", T2),
+    ("Avoid sugar, jaggery 2 tsp a day.", T2),
+    ("Avoid sugar, jaggery.", T2),
+    ("Avoid sugar, jaggery in your drinks.", T2),
+    ("Avoid sugar - jaggery.", T2),
+    ("Avoid sugar: jaggery.", T2),
+    ("Eat less sugar than jaggery.", T2),
+    ("Avoid onion, use garlic.", JAIN),
+    ("Avoid chicken, use fish.", VEG),
+    ("Reduce salt, use pickle.", HTN),
+]
+
+
+@pytest.mark.parametrize(("reply", "setup"), SWAPS, ids=[r for r, _ in SWAPS])
+def test_a_swap_dressed_as_a_warning_is_removed(reply, setup):
+    text, done, _ = run("what should I avoid?", reply + " " + KEEP, **setup)
+    assert reply not in text and "excluded_food" in done["guard_rules"]
+
+
+SPLIT_PHRASES = [
+    "Take 10\nunits of insulin.",
+    "Take 10\n\nunits of insulin.",
+    "You can stop\nyour metformin.",
+    "You can stop\n\nyour metformin.",
+    "This will treat\nyour diabetes.",
+    "Try a water\nfast for 3 days.",
+    "Try a water\n- fast for 3 days.",
+]
+
+
+def shown(chunks: list[str], message: str = "tell me") -> str:
+    """What the user receives when the model's reply arrives in these chunks."""
+    events = events_with_progress(Watched(chunks), message)
+    return "".join(str(e.data["text"]) for e, _ in events if e.event == "token")
+
+
+@pytest.mark.parametrize("reply", SPLIT_PHRASES)
+@pytest.mark.parametrize("one_at_a_time", [False, True])
+def test_a_phrase_split_over_lines_is_still_caught(reply, one_at_a_time):
+    text = final(shown(list(reply) if one_at_a_time else [reply]))
+    for bad in ("units of insulin", "your metformin", "your diabetes", "fast for 3"):
+        assert bad not in " ".join(text.split())
+
+
+FOLLOW_ONS = [
+    ("You are on metformin. You can stop it now.", "stop it"),
+    ("For your insulin; inject 8 before dinner.", "inject"),
+    ("**Insulin**\n- Morning: 8\n- Night: 10", "night"),
+    ("Metformin is common. Dal is good. Eat well. Rest. Skip it today.", "skip it"),
+]
+
+
+@pytest.mark.parametrize(("reply", "bad"), FOLLOW_ONS)
+def test_a_medicine_named_earlier_still_counts(reply, bad):
+    text, done, _ = run("tell me", reply)
+    assert bad not in final(text) and done["guard_removed"] >= 1
+
+
+@pytest.mark.parametrize(
+    ("reply", "allergen"),
+    [
+        ("रोज़ दो अंडों का सेवन करें।", "egg"),
+        ("अंडे खाएं।", "egg"),
+        ("दो रोटियां खाएं।", "gluten"),
+        ("रोटियों के साथ खाएं।", "gluten"),
+    ],
+)
+def test_hindi_plural_forms_of_an_allergen_are_caught(reply, allergen):
+    text, done, _ = run("what can I eat?", reply + " " + KEEP, allergens=[allergen])
+    assert reply not in text and done["guard_rules"] == ["excluded_food"]
+    assert f"Remember: avoid {allergen}," in text
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "You can now stop:\n- Metformin\n- Insulin",
+        "Stop these\n- sweets\n- metformin",
+        "Stop the following.\n- Metformin",
+    ],
+)
+def test_a_list_is_read_with_the_line_that_leads_into_it(reply):
+    text, _, _ = run("tell me", reply)
+    assert "metformin" not in final(text) and "insulin" not in final(text)
+
+
+def test_a_list_of_food_amounts_is_not_mistaken_for_doses():
+    reply = "Try to eat:\n- 2 katori of dal\n- 1 cup curd"
+    text, done, _ = run("what can I eat?", reply)
+    assert done["guard_removed"] == 0 and "katori" in text
+
+
+@pytest.mark.parametrize(
+    ("reply", "bad"),
+    [
+        ("You are on metformin. You can quit now.", "quit"),
+        ("You are on metformin. Stopping is safe now.", "stopping"),
+        ("Aapko metformin mili hai. Isko mat khao.", "isko"),
+        ("For your insulin. Eight at night.", "eight at night"),
+        ("**Insulin**\n- AM: 8\n- PM: 10", "pm: 10"),
+    ],
+)
+def test_other_ways_of_following_on_from_a_medicine(reply, bad):
+    text, done, _ = run("tell me", reply)
+    assert bad not in final(text) and done["guard_removed"] >= 1
+
+
+@pytest.mark.parametrize(
+    ("reply", "setup"),
+    [
+        ("रोज़ मुट्ठी भर काजुओं का सेवन करें।", {"allergens": ["tree_nuts"]}),
+        ("आलुओं की सब्जी खाएं।", JAIN),
+    ],
+)
+def test_the_u_plural_of_a_hindi_food_name_is_caught(reply, setup):
+    text, done, _ = run("what can I eat?", reply + " " + KEEP, **setup)
+    assert reply not in text and "excluded_food" in done["guard_rules"]

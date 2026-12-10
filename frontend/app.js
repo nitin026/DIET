@@ -1,4 +1,4 @@
-// Shows what POST /api/targets returns. No number is calculated or rounded here.
+// Shows what POST /api/targets and POST /api/chat return. No number is calculated or rounded here.
 // Text goes in through textContent only, never innerHTML.
 "use strict";
 
@@ -6,6 +6,11 @@ const form = document.getElementById("profile-form");
 const statusLine = document.getElementById("status");
 const results = document.getElementById("results");
 const femaleOnly = document.getElementById("female-only");
+const chat = document.getElementById("chat");
+const chatForm = document.getElementById("chat-form");
+const chatStatus = document.getElementById("chat-status");
+const chatAnswer = document.getElementById("chat-answer");
+let chatRequest = null; // AbortController of the question being answered
 
 const NUMBER_FIELDS = [
   "age", "height_cm", "weight_kg", "waist_cm", "pregnancy_trimester", "lactation_months",
@@ -115,8 +120,9 @@ function profileFrom(formData) {
   return profile;
 }
 
-function errorText(body) {
-  if (!Array.isArray(body.detail)) return "The server could not calculate targets.";
+function errorText(body, fallback = "The server could not calculate targets.") {
+  if (typeof body.message === "string") return body.message;
+  if (!Array.isArray(body.detail)) return fallback;
   return body.detail
     .map((e) => {
       const field = e.loc.filter((part) => part !== "body").join(" ");
@@ -166,6 +172,112 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+// An answer must not stay on screen next to a changed profile, allergy list or question.
+function clearChat() {
+  if (chatRequest) chatRequest.abort();
+  chatRequest = null;
+  chatForm.querySelector("button").disabled = false;
+  chatStatus.textContent = "";
+  chatAnswer.textContent = "";
+}
+
+// The request for one question, or null with the reason on screen.
+function chatBody() {
+  const data = new FormData(chatForm);
+  const body = {
+    message: data.get("message"),
+    allergens: data.getAll("allergens"),
+    fasting: data.getAll("fasting"),
+  };
+  const profileData = new FormData(form);
+  if (form.checkValidity()) {
+    body.profile = profileFrom(profileData);
+  } else if (profileData.getAll("conditions").length) {
+    // Without the whole profile the server cannot take conditions into account.
+    chatStatus.textContent = "Fill in the whole form above, or untick the health conditions.";
+    return null;
+  } else if (form.elements.diet_type.value) {
+    body.diet = form.elements.diet_type.value;
+  }
+  return body;
+}
+
+// One server-sent event: an "event:" line and a "data:" line of JSON.
+function parseEvent(block) {
+  const [first, second] = block.split("\n");
+  return {
+    name: first.replace("event: ", ""),
+    data: JSON.parse(second.replace("data: ", "")),
+  };
+}
+
+// Calls onEvent for each event as it arrives.
+async function readEvents(response, onEvent) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const { value: piece, done } = await reader.read();
+    if (done) return;
+    buffer += piece;
+    const blocks = buffer.split("\n\n");
+    buffer = blocks.pop();
+    for (const block of blocks) onEvent(parseEvent(block));
+  }
+}
+
+chatForm.addEventListener("input", clearChat);
+form.addEventListener("input", clearChat);
+
+chatForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearChat();
+  const body = chatBody();
+  if (!body) return;
+  const controller = new AbortController();
+  chatRequest = controller;
+  const button = chatForm.querySelector("button");
+  button.disabled = true;
+  // Stays until the first checked sentence arrives.
+  chatStatus.textContent = "Checking the answer…";
+  let finished = false;
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      if (chatRequest === controller) {
+        chatStatus.textContent = errorText(error, "The server could not answer.");
+      }
+      return;
+    }
+    await readEvents(response, ({ name, data }) => {
+      if (chatRequest !== controller) return;
+      if (name === "token") {
+        chatStatus.textContent = "";
+        chatAnswer.textContent += data.text;
+      } else {
+        finished = true;
+        chatStatus.textContent = name === "error" ? data.message : "";
+      }
+    });
+    if (!finished && chatRequest === controller) {
+      chatStatus.textContent = "The answer was cut off. Please ask again.";
+    }
+  } catch {
+    if (chatRequest === controller) {
+      chatStatus.textContent = chatAnswer.textContent
+        ? "The answer was cut off. Please ask again."
+        : "Could not reach the server.";
+    }
+  } finally {
+    if (chatRequest === controller) button.disabled = false;
+  }
+});
+
 async function start() {
   try {
     const response = await fetch("/api/config");
@@ -177,6 +289,7 @@ async function start() {
     }
     statusLine.textContent = "";
     form.hidden = false;
+    chat.hidden = false;
   } catch {
     statusLine.textContent = "Could not reach the server.";
   }

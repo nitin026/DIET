@@ -100,3 +100,6 @@ aliases:
     codes: [J*]
   - words: [बैंगन, brinjal, baingan, eggplant, aubergine]
     codes: [D010-D031]
+  # No sodium value is needed here: for high blood pressure any salt mention is rejected.
+  - words: [salt, salty, namak, नमक, pickle, achar, achaar, अचार, papad, पापड़, namkeen, नमकीन]
+    codes: [X_SALT]

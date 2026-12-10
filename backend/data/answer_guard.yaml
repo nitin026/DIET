@@ -578,5 +578,152 @@ safe_openings:
   - ["no", single, food, can, cure]
   - ["no", food, cures]
 
-# Words that say a food mention is not a recommendation are NOT used: every sentence that names a
-# food the exclusion engine rejects for this user is removed, "avoid X" included.
+# With a number and a mass unit, these make a dose even if no medicine is named yet.
+frequency_words: [twice, thrice]
+
+# "Avoid" advice. A sentence that names a food rejected by a CONDITION or DIET rule is kept only if
+# it has one of two shapes: CUE-BEFORE foods, or foods CUE-AFTER (see services/avoid_advice.py).
+# Allergens and fasts get no such exception. Lists of words, as they would be split.
+# Quote "no", "on", "off" and "yes".
+cues_before:
+  - [avoid]
+  - [avoiding]
+  - [limit]
+  - [limiting]
+  - [reduce]
+  - [reducing]
+  - [cut, down]
+  - [cut, down, "on"]
+  - [cut, back]
+  - [cut, back, "on"]
+  - [cutting, down]
+  - [cutting, down, "on"]
+  - [eat, less]
+  - [do, not, eat]
+  - [do, not, have]
+  - [do, not, add]
+  - [dont, eat]
+  - [dont, have]
+  - [dont, add]
+
+cues_after:
+  - [kam, karo]
+  - [kam, karein]
+  - [kam, karen]
+  - [kam, kare]
+  - [kam, kijiye]
+  - [kam, khayein]
+  - [kam, khaye]
+  - [kam, khao]
+  - [na, khayein]
+  - [na, khaye]
+  - [na, khaen]
+  - [na, khao]
+  - [mat, khao]
+  - [mat, khaye]
+  - [mat, khayein]
+  - [mat, lo]
+  - [mat, daliye]
+  - [mat, dalo]
+  - [se, bachein]
+  - [se, bache]
+  - [se, parhez, karein]
+  - [se, parhez]
+  - [कम, करें]
+  - [कम, करो]
+  - [कम, खाएं]
+  - [न, खाएं]
+  - [न, खाएँ]
+  - [मत, खाएं]
+  - [मत, खाओ]
+  - [से, बचें]
+  - [से, परहेज, करें]
+  - [से, परहेज]
+
+advice_openings:
+  - [please]
+  - [also]
+  - [you, should]
+  - [try, to]
+
+# No word here may mean "more", "extra" or "daily".
+item_modifiers:
+  - [the]
+  - [a]
+  - [your]
+  - [all]
+  - [any]
+  - [added]
+  - [too, much]
+  - [too, many]
+  - [zyada]
+  - [jyada]
+  - [ज्यादा]
+  - [intake, of]
+  - [consumption, of]
+  - [use, of]
+
+item_kinds:
+  - [sugary]
+  - [salty]
+  - [sweet]
+  - [fried]
+  - [processed]
+  - [packaged]
+
+item_nouns:
+  - [food]
+  - [foods]
+  - [item]
+  - [items]
+  - [drink]
+  - [drinks]
+  - [snack]
+  - [snacks]
+  - [intake]
+  - [consumption]
+  - [ka, sevan]
+  - [का, सेवन]
+
+joiners:
+  - [and]
+  - [or]
+  - [aur]
+  - [ya]
+  - [और]
+  - [या]
+
+advice_endings:
+  - [if, you, have, diabetes]
+  - [if, you, have, high, bp]
+  - [if, you, have, high, blood, pressure]
+  - [for, your, diabetes]
+  - [for, diabetes]
+  - [for, your, bp]
+  - [for, bp]
+  - [for, your, blood, pressure]
+  - [to, control, your, diabetes]
+  - [to, control, diabetes]
+  - [to, manage, your, diabetes]
+  - [to, manage, diabetes]
+  - [to, control, your, bp]
+  - [to, control, bp]
+  - [to, control, blood, sugar]
+  - [to, control, your, blood, sugar]
+  - [to, control, blood, pressure]
+  - [to, control, your, blood, pressure]
+  - [in, your, diet]
+  - [in, your, food]
+
+advice_units: [g, gram, mg, teaspoon, tsp, spoon]
+advice_per_day:
+  - [a, day]
+  - [per, day]
+
+# Medicine words in the question or an earlier sentence also catch these (the medicine may be "it").
+stop_verbs: [stop, stopping, stopped, skip, skipping, skipped, quit, quitting, discontinue,
+  discontinuing, ditch, inject, double, halve, band, chhod, chhodo, chhodein, chod, chodo, बंद,
+  छोड़, छोड़ें, छोड़ो]
+pronouns: [it, them, ise, isse, isko, usko, inhe, inhein, इसे, इससे, इसको, उसे, उसको, इन्हें]
+time_words: [am, pm, morning, night, afternoon, evening, bedtime, breakfast, lunch, dinner, before, after,
+  daily, subah, raat, dopahar, shaam, सुबह, रात, दोपहर, शाम]

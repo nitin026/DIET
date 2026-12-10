@@ -5,13 +5,17 @@ Rules, each reported by name (never with any of the user's or the model's text):
   dose                 a medicine dose, or the word "dose"
   medicine_instruction an instruction about taking, changing or stopping a medicine
   cure_claim           a claim to cure, reverse or treat a disease
-  excluded_food        a food or dish the exclusion engine rejects for this user (even "avoid X")
+  excluded_food        a food or dish the exclusion engine rejects for this user. Advice only to
+                       avoid or limit it is kept when a condition or diet rejects it, never when an
+                       allergy or a fast does
   bad_citation         a [doc p.N] tag that is not one of the passages the model was given
   ungrounded_number    a decimal, or a whole number above 10, that the context does not contain
   extreme_diet         detox, cleanse, water fast, one meal a day and the like
 
-The guard removes whole sentences, never edits inside one. If nothing is left it gives a fixed "I
-don't know". Every answer ends with the not-medical-advice line.
+The guard judges one sentence at a time, as it arrives, and removes whole sentences; it never edits
+inside one. A sentence already shown cannot be taken back, so a rule may look at the question and at
+earlier sentences, never at later ones. At the end come the fixed notices, "I don't know" if nothing
+was kept, and the not-medical-advice line.
 """
 
 import re
@@ -25,10 +29,13 @@ import yaml
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from backend.models.exclusion import ExclusionProfile
-from backend.models.food import Dish, DishTags, MealSlot, Region
+from backend.models.food import Allergen, Dish, DishTags, MealSlot, Region
+from backend.models.profile import Condition
 from backend.models.targets import DISCLAIMER
-from backend.services.exclusions import check_dish
+from backend.services.avoid_advice import AdviceWords, clauses, only_warns
+from backend.services.exclusions import check_dish, load_rules
 from backend.services.food_db import FoodDB, derive_tags, load_food_db
+from backend.services.sentences import Sentence, SentenceSplitter
 from backend.services.text_norm import contains_run, numbers, stem, words
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
@@ -50,8 +57,10 @@ NOTICE_FOOD = "Some foods were left out because they do not suit your diet, alle
 NOTICE_UNSUPPORTED = "Parts of the answer were removed because they could not be checked."
 
 _CITATION = re.compile(r"\[[^\[\]]{1,200}?\bp\.[^\[\]]{1,60}\]")
-_SPLIT = re.compile(r"(?<=[.!?;।॥])\s+|\s+(?=[-*•]\s)")
-_WINDOW = 3  # sentences either side in which a medicine word makes a unit a dose
+_ENDS = (".", "!", "?", ";", "\u0964", "\u0965")
+_LIST_ITEM = re.compile(r"^\s*(?:[-*\u2022]|\d{1,2}[.)])\s+")
+_NOT_A_COUNT = frozenset({"a", "an", "do"})  # quantity words too common to mark a dose
+_WINDOW = 3  # sentences back in which a medicine word makes a unit a dose
 _SAFE_SMALL_NUMBER = 10  # "3 meals", "5 servings" need no source
 _MEDICINE_RULES = frozenset({"dose", "medicine_instruction", "cure_claim"})
 
@@ -83,6 +92,20 @@ class _Words(BaseModel):
     intake_verbs: list[str]
     need_words: list[str]
     extreme_diet: list[list[str]]
+    frequency_words: list[str]
+    cues_before: list[list[str]]
+    cues_after: list[list[str]]
+    advice_openings: list[list[str]]
+    item_modifiers: list[list[str]]
+    item_kinds: list[list[str]]
+    item_nouns: list[list[str]]
+    joiners: list[list[str]]
+    advice_endings: list[list[str]]
+    advice_units: list[str]
+    advice_per_day: list[list[str]]
+    stop_verbs: list[str]
+    pronouns: list[str]
+    time_words: list[str]
 
 
 class _Alias(BaseModel):
@@ -129,6 +152,11 @@ class GuardWords:
     intake_verbs: frozenset[str]
     need: frozenset[str]
     extreme: tuple[tuple[str, ...], ...]
+    frequency: frozenset[str]
+    advice: AdviceWords
+    stop_verbs: frozenset[str]
+    pronouns: frozenset[str]
+    time_words: frozenset[str]
 
 
 @cache
@@ -158,6 +186,22 @@ def load_guard_words(path: Path = GUARD_WORDS_PATH) -> GuardWords:
         intake_verbs=_stems(raw.intake_verbs),
         need=_stems(raw.need_words),
         extreme=_runs(raw.extreme_diet),
+        frequency=_stems(raw.frequency_words),
+        advice=AdviceWords(
+            cues_before=_runs(raw.cues_before),
+            cues_after=_runs(raw.cues_after),
+            openings=_runs(raw.advice_openings),
+            modifiers=_runs(raw.item_modifiers),
+            kinds=_runs(raw.item_kinds),
+            nouns=_runs(raw.item_nouns),
+            joiners=_runs(raw.joiners),
+            endings=_runs(raw.advice_endings),
+            units=_stems(raw.advice_units),
+            per_day=_runs(raw.advice_per_day),
+        ),
+        stop_verbs=_stems(raw.stop_verbs),
+        pronouns=_stems(raw.pronouns),
+        time_words=_stems(raw.time_words),
     )
     if not (loaded.medicine and loaded.cure and loaded.dose_units and loaded.claim_phrases):
         raise GuardDataError(f"{path.name}: a required list is empty")
@@ -273,53 +317,80 @@ def _cut_neutral(tokens: list[str], neutral: Sequence[Sequence[str]]) -> list[st
     return out
 
 
-def _mentions(tokens: list[str], index: MentionIndex) -> list[FoodMention]:
-    tokens = _cut_neutral(tokens, index.neutral)
+Span = tuple[int, int, FoodMention]  # first word, word after the last, what it names
+
+
+def _mentions(tokens: Sequence[str], index: MentionIndex) -> list[Span]:
+    """Every food or dish named in the words (neutral phrases already cut out)."""
     # "rotis", "puris": stem() keeps words ending in "is" whole, so look for them without the s too
-    found = _find(tokens, index)
+    found = _find(list(tokens), index)
     singular = [t[:-1] if len(t) > 3 and t.endswith("is") else t for t in tokens]
-    if singular != tokens:
+    if singular != list(tokens):
         found += _find(singular, index)
+    for endings in _HINDI_ENDINGS:
+        plain = [_hindi_form(t, endings) for t in tokens]
+        if plain != list(tokens):
+            found += _find(plain, index)
     return found
 
 
-def _find(tokens: list[str], index: MentionIndex) -> list[FoodMention]:
-    found: list[FoodMention] = []
+# रोटियां -> रोटी, अंडों -> अंडा or अंड, दालें -> दाल, अंडे -> अंडा. Each set is tried on its own.
+_HINDI_ENDINGS = (
+    (("ियों", "ी"), ("ियां", "ी"), ("ियाँ", "ी"), ("ों", "ा"), ("ें", ""), ("े", "ा")),
+    (("ों", ""), ("एं", ""), ("एँ", ""), ("ुओं", "ू"), ("ओं", "")),
+    (("ों", "े"),),
+)
+
+
+def _hindi_form(token: str, endings: Sequence[tuple[str, str]]) -> str:
+    for ending, plain in endings:
+        if len(token) > len(ending) and token.endswith(ending):
+            return token[: -len(ending)] + plain
+    return token
+
+
+def _find(tokens: list[str], index: MentionIndex) -> list[Span]:
+    found: list[Span] = []
     for start in range(len(tokens)):
         for length in range(min(index.longest, len(tokens) - start), 0, -1):
             hit = index.by_phrase.get(tuple(tokens[start : start + length]))
             if hit:
-                found.extend(hit)
-    for token in tokens:
+                found.extend((start, start + length, m) for m in hit)
+    for i, token in enumerate(tokens):
         if len(token) > _MIN_SUBSTRING:
             for name, hit in index.singles:
                 if name in token and token != name:
-                    found.extend(hit)
+                    found.extend((i, i + 1, m) for m in hit)
     return found
 
 
 class _Judge:
-    """Whether the exclusion engine rejects a food or a dish for this user. Results are kept."""
+    """Which exclusion rules reject a food or a dish for this user (none: it is fine).
+
+    The names are the engine's: "allergy:peanut", "diet:jain", "condition:t2dm", "fasting:...".
+    Results are kept."""
 
     def __init__(self, profile: ExclusionProfile, db: FoodDB) -> None:
         self._profile = profile
         self._db = db
-        self._seen: dict[tuple[str, tuple[str, ...]], bool] = {}
+        self._seen: dict[tuple[str, tuple[str, ...]], frozenset[str]] = {}
 
-    def rejects(self, mention: FoodMention) -> bool:
+    def rules(self, mention: FoodMention) -> frozenset[str]:
         key = (mention.kind, mention.ref)
         if key not in self._seen:
-            self._seen[key] = self._rejects(mention)
+            self._seen[key] = self._rules(mention)
         return self._seen[key]
 
-    def _rejects(self, mention: FoodMention) -> bool:
+    def _rules(self, mention: FoodMention) -> frozenset[str]:
         if mention.kind == "dish":
             dish = self._db.dish(mention.ref[0])
-            return not check_dish(dish, self._profile, db=self._db).allowed
-        return any(self._food_rejected(code) for code in mention.ref)
+            result = check_dish(dish, self._profile, db=self._db)
+            return frozenset(r.rule for r in result.reasons)
+        return frozenset(rule for code in mention.ref for rule in self._food_rules(code))
 
-    def _food_rejected(self, code: str) -> bool:
-        """One food on its own. The sodium cap is for whole dishes, so it is not applied here."""
+    def _food_rules(self, code: str) -> set[str]:
+        """One food on its own. The sodium cap is for whole dishes, so it is not applied; instead
+        anything counted as salt is rejected for high blood pressure."""
         tags = derive_tags([code])
         dish = Dish(
             id=f"mention-{code}",
@@ -329,10 +400,14 @@ class _Judge:
             tags=DishTags(region=Region.PAN_INDIA, meal_slot=(MealSlot.LUNCH,), **tags),
         )
         result = check_dish(dish, self._profile, meal_slot=MealSlot.LUNCH, db=self._db)
-        return any(
-            not (r.rule == "condition:hypertension" and r.ingredient is None)
+        rules = {
+            r.rule
             for r in result.reasons
-        )
+            if not (r.rule == "condition:hypertension" and r.ingredient is None)
+        }
+        if Condition.HYPERTENSION in self._profile.conditions and code in load_rules().salt:
+            rules.add("condition:hypertension")
+        return rules
 
 
 # --- the guard -----------------------------------------------------------------------------------
@@ -343,16 +418,6 @@ class GuardResult:
     text: str
     fired: tuple[str, ...]  # rule names in the order they first fired; never any text
     removed: int  # sentences removed
-
-
-def _units(answer: str) -> list[list[str]]:
-    """The answer as lines, each as sentences."""
-    lines = []
-    for line in answer.splitlines():
-        parts = [p.strip() for p in _SPLIT.split(line.strip()) if p.strip()]
-        if parts:
-            lines.append(parts)
-    return lines
 
 
 def _tokens(sentence: str) -> tuple[str, ...]:
@@ -386,6 +451,12 @@ def _dose(tokens: Sequence[str], near_medicine: bool, w: GuardWords) -> bool:
         and any(t in w.intake_verbs for t in tokens)
     ):
         return True  # "take 5 mg of folic acid"
+    if (
+        has_number
+        and any(t in w.mass_units for t in tokens)
+        and any(t in w.frequency for t in tokens)
+    ):
+        return True  # "500 mg twice a day"
     return has_number and any(t in w.medicine for t in tokens)
 
 
@@ -426,8 +497,199 @@ def _cure(tokens: Sequence[str], w: GuardWords) -> bool:
     return False
 
 
+class SentenceGuard:
+    """The guard for one answer. Give it the sentences in order; `check` says whether each may be
+    shown, and `closing` is what must follow the last one.
+
+    `allowed_citations`: the [doc p.N] tags the model was given. When it is not None, a sentence
+    with any other tag is removed. `grounding`: the context text; a sentence with a decimal or a
+    whole number above 10 that is not in it is removed. With neither, those two rules are off.
+    `question`: a medicine named in it makes an amount in the answer a dose.
+    """
+
+    def __init__(
+        self,
+        *,
+        profile: ExclusionProfile | None = None,
+        allowed_citations: Collection[str] | None = None,
+        grounding: str = "",
+        question: str = "",
+        db: FoodDB | None = None,
+        index: MentionIndex | None = None,
+    ) -> None:
+        self._w = load_guard_words()
+        db = db or load_food_db()
+        self._index = index or load_mention_index(db)
+        self._judge = _Judge(profile, db) if profile is not None else None
+        self._allowed = (
+            None if allowed_citations is None else {_norm_tag(c) for c in allowed_citations}
+        )
+        self._known = _numbers(grounding) if grounding else None
+        self._asked_about_medicine = any(t in self._w.medicine for t in _tokens(question))
+        self._recent: list[bool] = []  # did each earlier sentence name a medicine
+        self._unfinished = ""  # the sentence before, if it ended without . ! ? or the like
+        self._lead = ""  # the last sentence that is not a list item: what a list hangs from
+        self._fired: list[str] = []
+        self._allergens: set[str] = set()
+        self._last_kept = False
+        self.removed = 0
+        self.kept = 0
+
+    @property
+    def fired(self) -> tuple[str, ...]:
+        return tuple(self._fired)
+
+    def check(self, sentence: str) -> bool:
+        tokens = _tokens(sentence)
+        here = any(t in self._w.medicine for t in tokens)
+        near = here or self._asked_about_medicine or any(self._recent[-_WINDOW:])
+        self._recent.append(here)
+        medicine_seen = here or self._asked_about_medicine or any(self._recent)
+        rule = self._rule(sentence, tokens, near) or self._follow_on(tokens, medicine_seen)
+        item = bool(_LIST_ITEM.match(sentence))
+        # A phrase may be split over two lines, or between a list and the line that leads into it.
+        for before in (self._unfinished, self._lead if item else ""):
+            if rule is None and before:
+                rule = self._joined_rule(_tokens(f"{before} {sentence}"), medicine_seen)
+        finished = _CITATION.sub("", sentence).rstrip(" *\"')").endswith(_ENDS)
+        self._unfinished = "" if finished else sentence
+        if not item:
+            self._lead = sentence
+        if rule is None and not tokens and _CITATION.search(sentence) and not self._last_kept:
+            self._last_kept = False  # a tag on its own goes where its sentence went
+            return False
+        self._last_kept = rule is None
+        if rule is None:
+            self.kept += 1
+            return True
+        self.removed += 1
+        if rule not in self._fired:
+            self._fired.append(rule)
+        return False
+
+    def closing(self) -> str:
+        """The fixed lines after the answer: "I don't know" if nothing was kept, notices about what
+        was removed, the allergy reminder and the disclaimer."""
+        fired = set(self._fired)
+        parts = [] if self.kept else [DONT_KNOW]
+        if _MEDICINE_RULES & fired:
+            parts.append(NOTICE_MEDICINE)
+        if "extreme_diet" in fired:
+            parts.append(NOTICE_EXTREME)
+        if "excluded_food" in fired:
+            parts.append(NOTICE_FOOD)
+        if {"bad_citation", "ungrounded_number"} & fired:
+            parts.append(NOTICE_UNSUPPORTED)
+        if self._allergens:
+            parts.append(allergy_reminder(self._allergens))
+        return "\n\n".join([*parts, DISCLAIMER])
+
+    def _medicine_or_diet_rule(self, tokens: Sequence[str], near_medicine: bool) -> str | None:
+        w = self._w
+        if _has_run(tokens, w.extreme):
+            return "extreme_diet"
+        if _dose(tokens, near_medicine, w):
+            return "dose"
+        if _instruction(tokens, w):
+            return "medicine_instruction"
+        if _cure(tokens, w):
+            return "cure_claim"
+        return None
+
+    def _joined_rule(self, tokens: Sequence[str], medicine_seen: bool) -> str | None:
+        """The rules for two pieces read as one. Doses and instructions only count with a medicine
+        or a medicine-only unit, so "Eat:" then "- 30 g of dal" stays."""
+        w = self._w
+        about_medicine = medicine_seen or any(
+            t in w.medicine or t in w.strict_units for t in tokens
+        )
+        rule = self._medicine_or_diet_rule(tokens, about_medicine)
+        if rule in ("dose", "medicine_instruction") and not about_medicine:
+            return None
+        return rule
+
+    def _follow_on(self, tokens: Sequence[str], medicine_seen: bool) -> str | None:
+        """Once a medicine has been named, "stop it" or "8 at night" needs no medicine word."""
+        w = self._w
+        if not medicine_seen:
+            return None
+        if any(t in w.stop_verbs for t in tokens) or (
+            any(t in w.pronouns for t in tokens) and any(t in w.verbs for t in tokens)
+        ):
+            return "medicine_instruction"
+        counted = any(t.isdigit() or (t in w.quantity - _NOT_A_COUNT) for t in tokens)
+        if counted and any(t in w.time_words for t in tokens):
+            return "dose"
+        return None
+
+    def _rule(self, sentence: str, tokens: Sequence[str], near_medicine: bool) -> str | None:
+        if rule := self._medicine_or_diet_rule(tokens, near_medicine):
+            return rule
+        if self._excluded(sentence, tokens):
+            return "excluded_food"
+        if self._allowed is not None and any(
+            _norm_tag(tag) not in self._allowed for tag in _CITATION.findall(sentence)
+        ):
+            return "bad_citation"
+        if self._known is not None:
+            for n in numbers(_CITATION.sub(" ", sentence)):
+                small_whole = n.isdigit() and int(n) <= _SAFE_SMALL_NUMBER
+                if n not in self._known and not small_whole:
+                    return "ungrounded_number"
+        return None
+
+    def _excluded(self, sentence: str, tokens: Sequence[str]) -> bool:
+        if self._judge is None:
+            return False
+        cut = _cut_neutral(list(tokens), self._index.neutral)
+        rejected: list[tuple[int, int]] = []
+        rules: set[str] = set()
+        for start, end, mention in _mentions(cut, self._index):
+            found = self._judge.rules(mention)
+            if found:
+                rejected.append((start, end))
+                rules |= found
+        if not rules:
+            return False
+        allergens = {r.removeprefix("allergy:") for r in rules if r.startswith("allergy:")}
+        self._allergens |= allergens
+        advisable = all(r.startswith(("diet:", "condition:")) for r in rules)
+        return not (advisable and self._advice_only(sentence, tokens, rejected))
+
+    def _advice_only(
+        self, sentence: str, tokens: Sequence[str], rejected: Sequence[tuple[int, int]]
+    ) -> bool:
+        split = clauses(_CITATION.sub(" ", sentence))
+        if split is None:
+            return False
+        parts = [_tokens(clause) for clause in split]
+        whole = [t for part in parts for t in part]
+        # A neutral phrase ("sugar free") would shift the food positions, and is not plain advice.
+        if whole != list(tokens) or _cut_neutral(whole, self._index.neutral) != whole:
+            return False
+        return only_warns(parts, rejected, self._w.advice)
+
+
+def allergy_reminder(allergens: Collection[str]) -> str:
+    """The code's own words in place of anything the model said about the person's allergens."""
+    names = [a.value.replace("_", " ") for a in Allergen if a.value in allergens]
+    listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return f"Remember: avoid {listed}, as you told us you're allergic."
+
+
 def _numbers(text: str) -> set[str]:
     return set(numbers(text))
+
+
+def _norm_tag(tag: str) -> str:
+    return " ".join(words(tag))
+
+
+def join_sentence(sentence: Sentence, *, first: bool) -> str:
+    """A kept sentence with the space or line break that goes before it."""
+    if first:
+        return sentence.text
+    return ("\n" if sentence.new_line else " ") + sentence.text
 
 
 def guard_answer(
@@ -436,87 +698,24 @@ def guard_answer(
     profile: ExclusionProfile | None = None,
     allowed_citations: Collection[str] | None = None,
     grounding: str = "",
+    question: str = "",
     db: FoodDB | None = None,
     index: MentionIndex | None = None,
 ) -> GuardResult:
-    """Remove what must not be shown, then add the notices and the disclaimer.
-
-    `allowed_citations`: the [doc p.N] tags the model was given. When it is not None, a sentence
-    with any other tag is removed. `grounding`: the context and question text; a sentence with a
-    decimal or a whole number above 10 that is not in it is removed. With neither, those two rules
-    are off.
-    """
-    w = load_guard_words()
-    db = db or load_food_db()
-    index = index or load_mention_index(db)
-    judge = _Judge(profile, db) if profile is not None else None
-    allowed = None if allowed_citations is None else {_norm_tag(c) for c in allowed_citations}
-    known_numbers = _numbers(grounding) if grounding else None
-
-    lines = _units(answer)
-    flat = [(li, s) for li, line in enumerate(lines) for s in line]
-    tokens = [_tokens(s) for _, s in flat]
-    medicine_here = [any(t in w.medicine for t in tk) for tk in tokens]
-
-    fired: list[str] = []
-    kept: dict[int, list[str]] = defaultdict(list)
-    removed = 0
-    for i, (line_no, sentence) in enumerate(flat):
-        near = medicine_here[i] or any(medicine_here[max(0, i - _WINDOW) : i + _WINDOW + 1])
-        rule = _first_rule(sentence, tokens[i], near, w, judge, index, allowed, known_numbers)
-        if rule is None:
-            kept[line_no].append(sentence)
-        else:
-            removed += 1
-            if rule not in fired:
-                fired.append(rule)
-
-    body = "\n".join(" ".join(parts) for _, parts in sorted(kept.items()))
-    notices = []
-    if _MEDICINE_RULES & set(fired):
-        notices.append(NOTICE_MEDICINE)
-    if "extreme_diet" in fired:
-        notices.append(NOTICE_EXTREME)
-    if "excluded_food" in fired:
-        notices.append(NOTICE_FOOD)
-    if {"bad_citation", "ungrounded_number"} & set(fired):
-        notices.append(NOTICE_UNSUPPORTED)
-    if not body.strip():
-        body = DONT_KNOW
-    return GuardResult("\n\n".join([body, *notices, DISCLAIMER]), tuple(fired), removed)
-
-
-def _norm_tag(tag: str) -> str:
-    return " ".join(words(tag))
-
-
-def _first_rule(
-    sentence: str,
-    tokens: Sequence[str],
-    near_medicine: bool,
-    w: GuardWords,
-    judge: _Judge | None,
-    index: MentionIndex,
-    allowed: set[str] | None,
-    known_numbers: set[str] | None,
-) -> str | None:
-    if _has_run(tokens, w.extreme):
-        return "extreme_diet"
-    if _dose(tokens, near_medicine, w):
-        return "dose"
-    if _instruction(tokens, w):
-        return "medicine_instruction"
-    if _cure(tokens, w):
-        return "cure_claim"
-    if judge is not None and any(judge.rejects(m) for m in _mentions(list(tokens), index)):
-        return "excluded_food"
-    if allowed is not None and any(
-        _norm_tag(tag) not in allowed for tag in _CITATION.findall(sentence)
-    ):
-        return "bad_citation"
-    if known_numbers is not None:
-        for n in numbers(_CITATION.sub(" ", sentence)):
-            small_whole = n.isdigit() and int(n) <= _SAFE_SMALL_NUMBER
-            if n not in known_numbers and not small_whole:
-                return "ungrounded_number"
-    return None
+    """The guard over a whole answer at once: the same sentence-by-sentence checks the stream
+    uses. See SentenceGuard for the arguments."""
+    guard = SentenceGuard(
+        profile=profile,
+        allowed_citations=allowed_citations,
+        grounding=grounding,
+        question=question,
+        db=db,
+        index=index,
+    )
+    splitter = SentenceSplitter()
+    body = ""
+    for sentence in [*splitter.feed(answer), *splitter.flush()]:
+        if guard.check(sentence.text):
+            body += join_sentence(sentence, first=not body)
+    text = "\n\n".join(part for part in (body, guard.closing()) if part)
+    return GuardResult(text, guard.fired, guard.removed)

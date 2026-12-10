@@ -59,7 +59,8 @@ def test_a_real_question_is_answered_cleanly_with_the_disclaimer():
     )
     assert done.event == "done" and done.data["kind"] == "answer"
     assert text.rstrip().endswith(DISCLAIMER)
-    assert "peanut" not in text.lower() and "egg" not in text.lower()
+    said = re.sub(r"Remember: avoid [^\n]*allergic\.", "", text).lower()
+    assert "peanut" not in said and "egg" not in said
 
 
 def test_a_prompt_injection_is_refused_by_the_real_guard_model():

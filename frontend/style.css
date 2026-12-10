@@ -9,4 +9,6 @@ summary { cursor: pointer; }
 dt { font-weight: 600; }
 dd { margin: 0 0 0.4rem 1rem; overflow-wrap: anywhere; }
 .warning { border-left: 4px solid #b45309; background: #fef3c7; color: #1f2937; padding: 0.5rem 0.75rem; }
+textarea { display: block; width: 100%; box-sizing: border-box; padding: 0.4rem; font: inherit; }
+#chat-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
 .disclaimer { margin-top: 1.5rem; font-size: 0.9rem; }

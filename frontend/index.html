@@ -69,6 +69,38 @@
   </form>
 
   <section id="results" aria-live="polite"></section>
+
+  <section id="chat" hidden>
+    <h2>Ask a question</h2>
+    <p>Your diet and health conditions are taken from the form above when it is filled in.</p>
+    <form id="chat-form">
+      <fieldset>
+        <legend>Food allergies (leave unticked if none)</legend>
+      <label><input type="checkbox" name="allergens" value="milk"> Milk</label>
+      <label><input type="checkbox" name="allergens" value="egg"> Egg</label>
+      <label><input type="checkbox" name="allergens" value="gluten"> Gluten</label>
+      <label><input type="checkbox" name="allergens" value="peanut"> Peanut</label>
+      <label><input type="checkbox" name="allergens" value="tree_nuts"> Tree nuts</label>
+      <label><input type="checkbox" name="allergens" value="sesame"> Sesame</label>
+      <label><input type="checkbox" name="allergens" value="mustard"> Mustard</label>
+      <label><input type="checkbox" name="allergens" value="soy"> Soy</label>
+      <label><input type="checkbox" name="allergens" value="fish"> Fish</label>
+      <label><input type="checkbox" name="allergens" value="crustacean"> Crustaceans (prawn, crab)</label>
+      <label><input type="checkbox" name="allergens" value="mollusc"> Molluscs</label>
+      </fieldset>
+      <fieldset>
+        <legend>Fasting today (leave unticked if none)</legend>
+        <label><input type="checkbox" name="fasting" value="navratri"> Navratri</label>
+        <label><input type="checkbox" name="fasting" value="ekadashi"> Ekadashi</label>
+      </fieldset>
+      <label>Your question
+        <textarea name="message" rows="3" maxlength="1000" required></textarea></label>
+      <button type="submit">Ask</button>
+    </form>
+    <p id="chat-status" role="status"></p>
+    <p id="chat-answer" aria-live="polite"></p>
+    <p class="disclaimer">Informational only, not medical advice.</p>
+  </section>
 </main>
 <script src="app.js"></script>
 </body>

@@ -214,7 +214,9 @@ def test_a_food_the_user_must_avoid_is_removed_from_the_answer():
     llm = FakeChat("Try peanut chutney with idli. Pulses are a good source of protein.")
     with make_client(llm) as client:
         text, done = ask(client, "Which foods give protein?", allergens=["peanut"])
-    assert "peanut" not in text.lower() and "Pulses" in text
+    reminder = "Remember: avoid peanut, as you told us you're allergic."
+    assert reminder in text and "peanut" not in text.replace(reminder, "").lower()
+    assert "Pulses" in text
     assert done["guard_rules"] == ["excluded_food"]
 
 
